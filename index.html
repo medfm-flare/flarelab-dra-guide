@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/guide.css">
 <link rel="stylesheet" href="assets/reader.css?v=e9699aea">
-<link rel="stylesheet" href="assets/reference.css?v=c75984b8">
+<link rel="stylesheet" href="assets/reference.css?v=6efa40f0">
 <link rel="stylesheet" href="assets/walkthrough.css?v=5feb7704">
 <link rel="stylesheet" href="assets/field-guide.css?v=40cca5fc">
 <link rel="stylesheet" href="assets/index-work.css?v=641d13cb">
@@ -19,8 +19,9 @@
 <link rel="stylesheet" href="assets/resource-studio.css">
 <link rel="stylesheet" href="assets/run-scenes.css">
 <link rel="stylesheet" href="assets/run-replay.css">
-<link rel="stylesheet" href="assets/work-chapters.css?v=e05976d6">
+<link rel="stylesheet" href="assets/work-chapters.css?v=63a2ffc9">
 <link rel="stylesheet" href="assets/ref-chapters.css?v=6b939bf3">
+<link rel="stylesheet" href="assets/transfer-figures.css?v=7c5ace89">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-page="fir">
@@ -1174,89 +1175,173 @@ sacct -X -j "$job_id" --format=JobID,State,ExitCode,Elapsed</div>
 
 </section>
 
-  <section class="guide-section work-chapter" id="globus">
-<div class="head"><div><h2>Transfer files with Globus</h2><p>Use Globus when a dataset is too large for <code>scp</code> or <code>rsync</code>. You start the transfer in a browser. Globus then runs it between the two ends, retries after interruptions and checks every file.</p></div></div><nav aria-label="Jump to a Globus step" class="work-plate work-batch-route"><a href="#globus-signin"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-login.webp" width="800"/><strong>Sign in</strong><span>CCDB account</span></a><a href="#globus-fir"><img alt="" decoding="async" loading="lazy" height="430" src="assets/img/fir-files.webp" width="640"/><strong>Find Fir</strong><span>Collection + path</span></a><a href="#globus-laptop"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-laptop.webp" width="800"/><strong>Connect</strong><span>Your laptop</span></a><a href="#globus-transfer"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-queue.webp" width="800"/><strong>Transfer</strong><span>Start the task</span></a><a href="#globus-verify"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-logs.webp" width="800"/><strong>Verify</strong><span>Activity + counts</span></a></nav>
-<ol class="work-procedure">
-<li><details class="work-step" name="procedure-globus" open=""><summary><h3><span aria-hidden="true" class="work-step-number">01</span>Sign in with your CCDB account</h3></summary><div class="work-step-body" id="globus-signin">
-<p>You need an active Alliance account. If you do not have one yet, <a href="#setup">set up access first</a>.</p>
-<ol>
-<li>Open <a href="https://globus.alliancecan.ca">globus.alliancecan.ca</a> in a browser.</li>
-<li>In the list of organizations, choose <strong>Digital Research Alliance of Canada</strong> and select <strong>Continue</strong>.</li>
-<li>Enter your CCDB username and password. Use the username, not your email address. Approve the multifactor prompt if one appears.</li>
-<li>The first time, Globus asks you to finish its account setup and to allow access. Select <strong>Continue</strong>, then <strong>Allow</strong>.</li>
-</ol>
-<p>You arrive at the <strong>File Manager</strong>. It shows the files on a collection. A collection is the name Globus uses for a storage location, such as Fir or your laptop.</p>
-<a class="work-next-action" href="#globus-fir">Next · Open your Fir folders <span aria-hidden="true">→</span></a></div></details></li>
-<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">02</span>Open your Fir folders</h3></summary><div class="work-step-body" id="globus-fir">
-<ol>
-<li>In the File Manager, select the <strong>Collection</strong> field and type <code>alliancecan#fir-globus</code>. Select the collection with that name.</li>
-<li>If Globus asks you to authenticate or to consent for this collection, continue with the same CCDB account. Access to an Alliance collection typically lasts about a week before Globus asks again.</li>
-<li>Select the <strong>Path</strong> field and enter the folder you want to transfer to or from. Globus usually opens your home folder first.</li>
-</ol>
-<p>Enter full paths. Print your scratch and project paths on the Fir login node:</p>
-<div class="cmd" data-copy="">printf '%s\n' "$SCRATCH"
+  <section id="globus" class="guide-section lesson" data-walkthrough>
+    <div class="head lesson-heading"><div><h2>Transfer files with Globus</h2><p>For datasets too large for <code>scp</code> or <code>rsync</code>. You give the order in a browser and the files travel directly between the two ends.</p></div></div>
+    <figure class="gx-flow">
+      <div class="gx-flow-order"><span class="gx-flow-chip"><i></i>You select Start in the browser</span><div class="gx-flow-bracket"></div></div>
+      <div class="gx-flow-row">
+        <div class="gx-node"><img alt="" loading="lazy" decoding="async" src="assets/img/journey-laptop.webp" width="800" height="560"><strong>Your laptop</strong><code>Globus Connect Personal</code></div>
+        <div class="gx-pipe"><span>Files go directly</span><i></i></div>
+        <div class="gx-node"><img alt="" loading="lazy" decoding="async" src="assets/img/journey-login.webp" width="800" height="560"><strong>Fir</strong><code>alliancecan#fir-globus</code></div>
+      </div>
+      <figcaption class="gx-flow-key"><span>Order from Globus</span><span>Your files, checked and retried by Globus</span></figcaption>
+    </figure>
+    <div class="lesson-shell">
+      <nav class="lesson-outline" aria-label="Globus transfer steps">
+        <ol>
+          <li><a href="#globus-signin"><span class="lesson-number" aria-hidden="true">1</span><span>Sign in</span></a></li>
+          <li><a href="#globus-fir"><span class="lesson-number" aria-hidden="true">2</span><span>Find Fir</span></a></li>
+          <li><a href="#globus-laptop"><span class="lesson-number" aria-hidden="true">3</span><span>Connect laptop</span></a></li>
+          <li><a href="#globus-transfer"><span class="lesson-number" aria-hidden="true">4</span><span>Transfer</span></a></li>
+          <li><a href="#globus-verify"><span class="lesson-number" aria-hidden="true">5</span><span>Verify</span></a></li>
+          <li><a href="#globus-more"><span class="lesson-number" aria-hidden="true">6</span><span>Other routes</span></a></li>
+        </ol>
+      </nav>
+      <div class="lesson-pages">
+        <article aria-labelledby="globus-signin-title" class="lesson-page" id="globus-signin" tabindex="-1">
+          <p class="lesson-progress">Step 1 of 6</p>
+          <h3 id="globus-signin-title">Sign in with your CCDB account</h3>
+          <ol class="access-path" aria-label="Action sequence"><li><span class="access-icon access-form" aria-hidden="true"></span>Choose the Alliance</li><li><span class="access-icon access-person" aria-hidden="true"></span>CCDB username + password</li><li><span class="access-icon access-phone" aria-hidden="true"></span>Approve Duo</li></ol>
+          <a class="lesson-external" href="https://globus.alliancecan.ca">Open globus.alliancecan.ca <span aria-hidden="true">↗</span></a>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-signin.png" style="aspect-ratio:800 / 470"><img alt="The Globus log in page opened from globus.alliancecan.ca. The organization list already shows Digital Research Alliance of Canada, with a Continue button below it." height="470" src="assets/img/globus-signin.png" width="800" loading="lazy" decoding="async">
+<span class="pin" style="left:25.7%;top:63%;width:50.6%;height:8.9%"><b>1 · The Alliance is already selected</b></span>
+<span class="pin beside" style="left:25.7%;top:85.7%;width:12.8%;height:9.4%"><b>2 · Continue</b></span></a>
+<figcaption><span class="src real">Real</span><a href="https://globus.alliancecan.ca">globus.alliancecan.ca</a>, public page, 2026-12-14.</figcaption></figure>
+          <p>Sign in with your CCDB username, not your email address. No account yet? <a href="#setup">Set up access first</a>.</p>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-consent.png" style="aspect-ratio:720 / 440"><img alt="The Globus Web App consent page listing four permissions, with the Allow button circled." height="440" src="assets/img/globus-consent.png" width="720" loading="lazy" decoding="async"></a>
+<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. The first time, select <strong>Allow</strong>.</figcaption></figure>
+          <nav aria-label="Step 1 navigation" class="lesson-pager"><a class="lesson-next" href="#globus-fir">Next · Find Fir <span aria-hidden="true">→</span></a></nav>
+        </article>
+        <article aria-labelledby="globus-fir-title" class="lesson-page" id="globus-fir" tabindex="-1">
+          <p class="lesson-progress">Step 2 of 6</p>
+          <h3 id="globus-fir-title">Open your Fir folders</h3>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-collection-search.png" style="aspect-ratio:800 / 285"><img alt="Globus File Manager collection search. A name is typed in the Collection field and the matching collection is circled in the results." height="285" src="assets/img/globus-collection-search.png" width="800" loading="lazy" decoding="async"></a>
+<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Type <code>alliancecan#fir-globus</code> in <strong>Collection</strong> and pick the match. On Rorqual it is <code>alliancecan#rorqual</code>.</figcaption></figure>
+          <div class="lesson-action">
+            <p class="lesson-command-label">Fir login node · print your full scratch and project paths for the Path field</p>
+            <div class="cmd" data-copy="">printf '%s\n' "$SCRATCH"
 readlink -f ~/projects/*</div>
-<p>Send working copies to scratch and data that the lab shares to project. On Rorqual the collection is <code>alliancecan#rorqual</code>.</p>
-<a class="work-next-action" href="#globus-laptop">Next · Connect your laptop <span aria-hidden="true">→</span></a></div></details></li>
-<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">03</span>Connect your laptop</h3></summary><div class="work-step-body" id="globus-laptop">
-<p>Globus Connect Personal turns your computer into a collection that only you can use. Install it once on each computer. Skip this step for a transfer between two clusters.</p>
-<ol>
-<li>Download the installer from <a href="https://app.globus.org/file-manager/gcp">app.globus.org/file-manager/gcp</a>.</li>
-<li><strong>macOS:</strong> open the download, drag Globus Connect Personal to Applications and open it. <strong>Windows:</strong> run the installer and select <strong>Install</strong>. Without administrator rights, select <strong>Browse</strong> first and choose a folder you can write to.</li>
-<li>In the app, select <strong>Log In</strong>, sign in as in step 1 and grant the consents it asks for.</li>
-<li>Enter the collection details. Give the collection a name you will recognize in a search, for example <code>&lt;user&gt;-laptop</code>. Then exit the setup.</li>
-<li>Add the folder that holds your data. At first only your home folder is accessible. On macOS, select the Globus icon in the menu bar, then <strong>Preferences…</strong> and <strong>Access</strong>, and add the folder with <strong>+</strong>. On Windows, right-click the Globus icon in the system tray, select <strong>Options…</strong> and <strong>Access</strong>, and add the folder with <strong>+</strong>. A second drive on Windows appears in Globus as a path such as <code>/D/data</code>.</li>
-</ol>
-<p>On Linux, install and start it from a terminal. The setup asks you to sign in and to name the collection. It also works on a machine without a desktop.</p>
-<div class="cmd" data-copy="">wget https://downloads.globus.org/globus-connect-personal/linux/stable/globusconnectpersonal-latest.tgz
+          </div>
+          <dl class="journey-keys">
+            <div><dt><span class="journey-file" aria-hidden="true"></span>Working copies</dt><dd><code>/scratch/&lt;user&gt;/</code><small>Purged after 60 idle days</small></dd></div>
+            <div><dt><span class="journey-file" aria-hidden="true"></span>Data the lab shares</dt><dd><code>/project/&lt;group&gt;/</code><small>Readable by the whole lab</small></dd></div>
+          </dl>
+          <nav aria-label="Step 2 navigation" class="lesson-pager"><a class="lesson-prev" href="#globus-signin"><span aria-hidden="true">←</span> Previous</a><a class="lesson-next" href="#globus-laptop">Next · Connect laptop <span aria-hidden="true">→</span></a></nav>
+        </article>
+        <article aria-labelledby="globus-laptop-title" class="lesson-page" id="globus-laptop" tabindex="-1">
+          <p class="lesson-progress">Step 3 of 6</p>
+          <h3 id="globus-laptop-title">Connect your laptop</h3>
+          <p class="lesson-instruction">Globus Connect Personal makes your computer a collection that only you can use. Install it once. Skip this step for a transfer between two clusters.</p>
+          <ol class="access-path" style="--stops:4" aria-label="Action sequence"><li><span class="access-icon access-download" aria-hidden="true"></span>Download</li><li><span class="access-icon access-person" aria-hidden="true"></span>Log In</li><li><span class="access-icon access-tag" aria-hidden="true"></span>Name the collection</li><li><span class="access-icon access-folder" aria-hidden="true"></span>Add your data folder</li></ol>
+          <a class="lesson-external" href="https://app.globus.org/file-manager/gcp">Download Globus Connect Personal <span aria-hidden="true">↗</span></a>
+          <fieldset class="gx-os">
+            <legend>Your computer</legend>
+            <div class="gx-os-tabs">
+              <input type="radio" name="gx-os" id="gx-os-mac" checked><label for="gx-os-mac">macOS</label>
+              <input type="radio" name="gx-os" id="gx-os-win"><label for="gx-os-win">Windows</label>
+              <input type="radio" name="gx-os" id="gx-os-linux"><label for="gx-os-linux">Linux</label>
+            </div>
+            <div class="gx-os-panel" data-os="mac">
+              <div class="gx-shots"><figure><a class="cap gx-real" href="assets/img/gcp-mac-collection.png" style="aspect-ratio:552 / 516"><img alt="Globus Connect Personal setup on macOS: the Collection Details form with a Collection Name field and a Save button." height="516" src="assets/img/gcp-mac-collection.png" width="552" loading="lazy" decoding="async">
+<span class="pin bare" style="left:24.6%;top:33.5%;width:72.6%;height:5.8%"><b></b></span></a><figcaption><span class="fig-n">1</span>After <strong>Log In</strong>, name the collection, for example <code>&lt;user&gt;-laptop</code>, and select <strong>Save</strong>.</figcaption></figure><figure><a class="cap gx-real" href="assets/img/gcp-mac-menu.png" style="aspect-ratio:350 / 387"><img alt="The Globus Connect Personal menu in the macOS menu bar, with Preferences listed." height="387" src="assets/img/gcp-mac-menu.png" width="350" loading="lazy" decoding="async">
+<span class="pin bare" style="left:7.4%;top:62.4%;width:40%;height:6.6%"><b></b></span></a><figcaption><span class="fig-n">2</span>Open the menu-bar icon, then <strong>Preferences…</strong></figcaption></figure><figure><a class="cap gx-real" href="assets/img/gcp-mac-access.png" style="aspect-ratio:634 / 450"><img alt="The Access tab of the Globus Connect Personal preferences on macOS, listing the home folder, with an arrow pointing at the plus button." height="450" src="assets/img/gcp-mac-access.png" width="634" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">3</span>On <strong>Access</strong>, add your data folder with <strong>+</strong>.</figcaption></figure></div>
+              <p class="gx-shots-note"><span class="src real">Real</span>Screenshots from the <a href="https://docs.globus.org/globus-connect-personal/install/mac/">Globus Connect Personal guide for macOS</a>.</p>
+            </div>
+            <div class="gx-os-panel" data-os="win">
+              <div class="gx-shots"><figure><a class="cap gx-real" href="assets/img/gcp-win-collection.png" style="aspect-ratio:559 / 509"><img alt="Globus Connect Personal setup on Windows: the Collection Details form with a Collection Name field and a Save button." height="509" src="assets/img/gcp-win-collection.png" width="559" loading="lazy" decoding="async">
+<span class="pin bare" style="left:22.4%;top:33.6%;width:74.5%;height:6.2%"><b></b></span></a><figcaption><span class="fig-n">1</span>After <strong>Log In</strong>, name the collection, for example <code>&lt;user&gt;-laptop</code>, and select <strong>Save</strong>.</figcaption></figure><figure><a class="cap gx-real" href="assets/img/gcp-win-menu.png" style="aspect-ratio:227 / 186"><img alt="The Globus Connect Personal menu from the Windows system tray, with Options listed." height="186" src="assets/img/gcp-win-menu.png" width="227" loading="lazy" decoding="async">
+<span class="pin bare" style="left:1.3%;top:59.1%;width:47.6%;height:9.7%"><b></b></span></a><figcaption><span class="fig-n">2</span>Right-click the tray icon, then <strong>Options…</strong></figcaption></figure><figure><a class="cap gx-real" href="assets/img/gcp-win-access.png" style="aspect-ratio:523 / 407"><img alt="The Access tab of the Globus Connect Personal options on Windows, listing the Documents folder, with a plus button at the lower right." height="407" src="assets/img/gcp-win-access.png" width="523" loading="lazy" decoding="async">
+<span class="pin bare" style="left:86.6%;top:77%;width:5.2%;height:5.6%"><b></b></span></a><figcaption><span class="fig-n">3</span>On <strong>Access</strong>, add your data folder with <strong>+</strong>.</figcaption></figure></div>
+              <p class="gx-shots-note"><span class="src real">Real</span>Screenshots from the <a href="https://docs.globus.org/globus-connect-personal/install/windows/">Globus Connect Personal guide for Windows</a>.</p>
+            </div>
+            <div class="gx-os-panel" data-os="linux">
+              <div class="lesson-action">
+                <p class="lesson-command-label">Linux terminal · install, sign in, start</p>
+                <div class="cmd" data-copy="">wget https://downloads.globus.org/globus-connect-personal/linux/stable/globusconnectpersonal-latest.tgz
 tar xzf globusconnectpersonal-latest.tgz
 cd globusconnectpersonal-*/
 ./globusconnectpersonal -setup
 ./globusconnectpersonal -start &amp;
 ./globusconnectpersonal -status</div>
-<p>On Linux, a folder outside your home needs one line in <code>~/.globusonline/lta/config-paths</code>, for example <code>/data/tiles,0,1</code>. Then stop the program with <code>./globusconnectpersonal -stop</code> and start it again.</p>
-<p>Keep Globus Connect Personal running and the computer awake and online until the transfer has finished. If the connection drops, the task waits and continues when the computer is back.</p>
-<a class="work-next-action" href="#globus-transfer">Next · Start the transfer <span aria-hidden="true">→</span></a></div></details></li>
-<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">04</span>Start the transfer</h3></summary><div class="work-step-body" id="globus-transfer">
-<ol>
-<li>In the File Manager, search the <strong>Collection</strong> field for the name you gave your laptop. Open the folder that holds the data.</li>
-<li>Select <strong>Transfer or Sync to…</strong>. A second panel opens. Set its collection to <code>alliancecan#fir-globus</code> and its path to the destination folder.</li>
-<li>In the laptop panel, select the files and folders to send.</li>
-<li>Open <strong>Transfer &amp; Timer Options</strong> between the two <strong>Start</strong> buttons and add a label that names the dataset. Leave the integrity check on. It is on by default and compares a checksum for every file. When you repeat an upload that was interrupted, also turn on the sync option, which transfers only new or changed files.</li>
-<li>Select <strong>Start</strong> above the laptop panel. A green notice confirms that Globus accepted the task.</li>
-</ol>
-<p>You can close the browser now. To download results, use Fir as the source: select the files in the Fir panel and use its <strong>Start</strong> button.</p>
-<p>A dataset with very many small files transfers slowly and can fill the file quota, so pack it into a <code>tar</code> archive first. Send restricted research data only to storage that is approved for it.</p>
-<a class="work-next-action" href="#globus-verify">Next · Check the task and the copy <span aria-hidden="true">→</span></a></div></details></li>
-<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">05</span>Check the task and the copy</h3></summary><div class="work-step-body" id="globus-verify">
-<ol>
-<li>Select <strong>Activity</strong> in the left sidebar and open the task. The overview shows the files and bytes transferred so far. The event log lists errors.</li>
-<li>Globus sends you an email when the task succeeds or fails.</li>
-</ol>
-<p>When the task has finished, count the files and the bytes at the destination on the Fir login node. Compare them with the task overview and with the source, and check the quota.</p>
-<div class="cmd" data-copy="">read -rp "Destination folder on Fir: " dest
+              </div>
+              <dl class="journey-keys">
+                <div><dt><span class="journey-file" aria-hidden="true"></span>Folders Globus may use</dt><dd><code>~/.globusonline/lta/config-paths</code><small>One folder per line, then stop and start</small></dd></div>
+                <div><dt><span class="journey-file" aria-hidden="true"></span>Line for a data folder</dt><dd><code>/data/tiles,0,1</code><small>Path, sharing off, read and write</small></dd></div>
+              </dl>
+            </div>
+          </fieldset>
+          <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg><span><b>Keep it running.</b> The computer must stay awake and online until the transfer ends. After a dropped connection the task continues by itself.</span></p>
+          <nav aria-label="Step 3 navigation" class="lesson-pager"><a class="lesson-prev" href="#globus-fir"><span aria-hidden="true">←</span> Previous</a><a class="lesson-next" href="#globus-transfer">Next · Transfer <span aria-hidden="true">→</span></a></nav>
+        </article>
+        <article aria-labelledby="globus-transfer-title" class="lesson-page" id="globus-transfer" tabindex="-1">
+          <p class="lesson-progress">Step 4 of 6</p>
+          <h3 id="globus-transfer-title">Start the transfer</h3>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-second-panel.png" style="aspect-ratio:1250 / 440"><img alt="Globus File Manager with one collection open. Transfer or Sync to has opened a second panel, and an arrow points at its empty Search field." height="440" src="assets/img/globus-second-panel.png" width="1250" loading="lazy" decoding="async">
+<span class="pin left" style="left:41%;top:68.4%;width:12.4%;height:7.4%"><b>1 · Transfer or Sync to…</b></span></a>
+<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Open your laptop collection on the left. <strong>Transfer or Sync to…</strong> opens a second panel: search for <code>alliancecan#fir-globus</code> there and enter the Fir path.</figcaption></figure>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-start-transfer.png" style="aspect-ratio:1250 / 500"><img alt="Globus File Manager with two collections open side by side. Three files are ticked in the left panel and the Start button above it is circled." height="500" src="assets/img/globus-start-transfer.png" width="1250" loading="lazy" decoding="async">
+<span class="pin" style="left:6.6%;top:71.6%;width:44.8%;height:26%"><b>2 · Tick what to send</b></span>
+<span class="pin below" style="left:44.6%;top:33.6%;width:16.2%;height:6.3%"><b>3 · Label, sync</b></span></a>
+<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Tick the files or folders, then select <strong>Start</strong> above them. Under <strong>Transfer &amp; Timer Options</strong>, add a label and turn on sync when you repeat an interrupted upload.</figcaption></figure>
+          <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg><span><b>Many small files?</b> Pack them into one <code>tar</code> archive first. Send restricted research data only to storage approved for it.</span></p>
+          <nav aria-label="Step 4 navigation" class="lesson-pager"><a class="lesson-prev" href="#globus-laptop"><span aria-hidden="true">←</span> Previous</a><a class="lesson-next" href="#globus-verify">Next · Verify <span aria-hidden="true">→</span></a></nav>
+        </article>
+        <article aria-labelledby="globus-verify-title" class="lesson-page" id="globus-verify" tabindex="-1">
+          <p class="lesson-progress">Step 5 of 6</p>
+          <h3 id="globus-verify-title">Check the task and the copy</h3>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-activity.png" style="aspect-ratio:1250 / 420"><img alt="The Globus Activity page with one finished transfer task and an arrow to Activity in the left sidebar." height="420" src="assets/img/globus-activity.png" width="1250" loading="lazy" decoding="async"></a>
+<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Open <strong>Activity</strong> and select the task. Globus also emails you when it ends.</figcaption></figure>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-task-detail.png" style="aspect-ratio:1250 / 590"><img alt="Details of a finished Globus transfer task: the condition is SUCCEEDED and a summary box lists files and bytes transferred." height="590" src="assets/img/globus-task-detail.png" width="1250" loading="lazy" decoding="async">
+<span class="pin beside" style="left:29.6%;top:48.6%;width:8.2%;height:4.4%"><b>SUCCEEDED</b></span>
+<span class="pin left" style="left:79.4%;top:38.6%;width:15.6%;height:9.4%"><b>Compare with Fir</b></span></a>
+<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>.</figcaption></figure>
+          <div class="lesson-action">
+            <p class="lesson-command-label">Fir login node · count what arrived</p>
+            <div class="cmd" data-copy="">read -rp "Destination folder on Fir: " dest
 find "$dest" -type f | wc -l
 du -sh --apparent-size "$dest"
 diskusage_report</div>
-<p>Delete the copy on your laptop only after the numbers agree. If the data is for the lab, <a href="#share-data">open the project folder to the whole group</a>.</p>
-<a class="work-next-action" href="#globus-more">Next · Other routes <span aria-hidden="true">→</span></a></div></details></li>
-<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">06</span>Other routes: between clusters, from a terminal</h3></summary><div class="work-step-body" id="globus-more">
-<p><strong>Between two clusters:</strong> set one panel to <code>alliancecan#fir-globus</code> and the other to <code>alliancecan#rorqual</code>. You do not need Globus Connect Personal. The data moves directly between the clusters, so your laptop can be off.</p>
-<p><strong>From a terminal:</strong> the Globus command line client starts the same task without the browser. Install it on your laptop, sign in once and look up the two collection IDs.</p>
-<div class="cmd" data-copy="">pipx install globus-cli
+          </div>
+          <p>The file count must equal <strong>Files Transferred</strong>. <code>du</code> counts in units of 1024, so 39G on Fir is the same as 41.9 GB in Globus. Delete the copy on your laptop only after they agree.</p>
+          <nav aria-label="Step 5 navigation" class="lesson-pager"><a class="lesson-prev" href="#globus-transfer"><span aria-hidden="true">←</span> Previous</a><a class="lesson-next" href="#globus-more">Next · Other routes <span aria-hidden="true">→</span></a></nav>
+        </article>
+        <article aria-labelledby="globus-more-title" class="lesson-page" id="globus-more" tabindex="-1">
+          <p class="lesson-progress">Step 6 of 6</p>
+          <h3 id="globus-more-title">Between clusters, or from a terminal</h3>
+          <figure class="gx-flow gx-pair">
+            <div class="gx-flow-row">
+              <div class="gx-node"><img alt="" loading="lazy" decoding="async" src="assets/img/journey-login.webp" width="800" height="560"><strong>Fir</strong><code>alliancecan#fir-globus</code></div>
+              <div class="gx-pipe"><span>Cluster to cluster</span><i></i></div>
+              <div class="gx-node"><img alt="" loading="lazy" decoding="async" src="assets/img/journey-login.webp" width="800" height="560"><strong>Rorqual</strong><code>alliancecan#rorqual</code></div>
+            </div>
+            <figcaption class="gx-flow-key"><span>No Globus Connect Personal needed</span><span>Your laptop can be off</span></figcaption>
+          </figure>
+          <p>Set one panel to each cluster and start the transfer as in step 4.</p>
+          <details class="lesson-evidence" id="globus-cli">
+            <summary>Start a transfer from a terminal</summary>
+            <div class="lesson-disclosure">
+              <div class="lesson-action">
+                <p class="lesson-command-label">Laptop terminal · install, sign in, find the two collection IDs</p>
+                <div class="cmd" data-copy="">pipx install globus-cli
 globus login
 globus endpoint search "alliancecan#fir-globus"
 globus endpoint local-id</div>
-<p>The search prints the ID of the Fir collection. <code>local-id</code> prints the ID of this laptop while Globus Connect Personal is running. Put the two IDs and your two folders in place of the bracketed parts:</p>
-<div class="cmd" data-copy="">globus transfer "&lt;laptop ID&gt;:&lt;folder on laptop&gt;/" \
+              </div>
+              <div class="lesson-action">
+                <p class="lesson-command-label">Laptop terminal · replace the bracketed parts</p>
+                <div class="cmd" data-copy="">globus transfer "&lt;laptop ID&gt;:&lt;folder on laptop&gt;/" \
   "&lt;Fir ID&gt;:&lt;folder on Fir&gt;/" \
   --recursive --label "dataset upload" --sync-level checksum</div>
-<p>The command prints a task ID. Follow the task with <code>globus task show</code> and that ID, or under Activity in the browser. If the client asks for consent first, run the <code>globus session consent</code> command that it prints.</p>
-<p><a href="https://docs.alliancecan.ca/wiki/Globus">Alliance: Globus</a>. <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus: transfer files</a>. <a href="https://docs.globus.org/globus-connect-personal/">Globus Connect Personal</a>. <a href="https://docs.globus.org/cli/">Globus command line client</a>.</p>
-</div></details></li>
-</ol>
-
-</section>
+              </div>
+              <p><code>local-id</code> prints the ID of this laptop while Globus Connect Personal runs. Follow the task with <code>globus task show</code> and the task ID. If the client asks for consent, run the <code>globus session consent</code> command it prints.</p>
+            </div>
+          </details>
+          <p>Official pages: <a href="https://docs.alliancecan.ca/wiki/Globus">Alliance Globus</a>, <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus transfers</a>, <a href="https://docs.globus.org/globus-connect-personal/">Globus Connect Personal</a>, <a href="https://docs.globus.org/cli/">Globus command line</a>.</p>
+          <nav aria-label="Step 6 navigation" class="lesson-pager"><a class="lesson-prev" href="#globus-verify"><span aria-hidden="true">←</span> Previous</a><a class="lesson-next" href="#share-data">Share the data with the lab <span aria-hidden="true">→</span></a></nav>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <section class="guide-section work-chapter" id="skills">
 <div class="head"><div><h2>Use Claude Code with Fir</h2><p>Use the lab’s skills in Claude Code on your laptop. For the terminal-only route, <a href="#demo">follow the first batch job</a>.</p></div></div><nav aria-label="Navigate Claude tools" class="work-plate work-skill-route">
@@ -1513,6 +1598,62 @@ globus endpoint local-id</div>
       </table>
     </div>
     </div>
+    <div class="ref-task" id="share-data"><h3>Share data with the lab</h3>
+      <p>Project is the lab’s shared space, so every lab member reads everything in it. Your scratch is private until you open a folder to a labmate.</p>
+      <div class="sx-board">
+        <div class="sx-zone is-project"><small>Shared space</small><h4>Project</h4><code>/project/&lt;group&gt;</code>
+          <ul class="sx-people"><li><span class="sx-face" aria-hidden="true"></span>You<span class="sx-mark is-yes">reads</span></li><li><span class="sx-face" aria-hidden="true"></span>Labmate<span class="sx-mark is-yes">reads</span></li><li><span class="sx-face" aria-hidden="true"></span>Labmate<span class="sx-mark is-yes">reads</span></li></ul>
+          <p>Datasets, final checkpoints and results that others need. Send labmates the path.</p></div>
+        <div class="sx-zone is-scratch"><small>Private until shared</small><h4>Your scratch</h4><code>/scratch/&lt;you&gt;</code>
+          <ul class="sx-people"><li><span class="sx-face" aria-hidden="true"></span>You<span class="sx-mark is-yes">reads</span></li><li><span class="sx-face" aria-hidden="true"></span>Labmate<span class="sx-mark is-key">setfacl</span></li><li class="is-blocked"><span class="sx-face" aria-hidden="true"></span>Labmate<span class="sx-mark is-no">no access</span></li></ul>
+          <p>One command opens a folder to a labmate where it is. No second copy.</p></div>
+      </div>
+      <div class="sx-how">
+        <div class="sx-card"><h4><span class="fig-n">1</span>Open a project folder to the whole group</h4>
+          <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>ls -l, before and after</span></div>
+<pre><span class="dim"># moved in with mv: your own group</span>
+-rw-r----- &lt;you&gt; <mark class="bad">&lt;you&gt;</mark>    tiles.tar
+<span class="dim"># after the block: project group</span>
+-rw-<mark class="ok">r</mark>----- &lt;you&gt; <mark class="ok">def-&lt;pi&gt;</mark> tiles.tar</pre></div>
+<figcaption><span class="src ex">Example</span>The fourth column is the group. It must be the project group.</figcaption></figure>
+          <div class="cmd" data-copy>read -rp "Folder under /project to open to the lab: " shared
+read -rp "Project group, for example def-&lt;pi&gt;: " group
+chgrp -R "$group" "$shared"
+chmod -R g+rX "$shared"
+find "$shared" -type d -exec chmod g+s {} +
+find "$shared" ! -group "$group" | head</div>
+          <p>The last line should print nothing. Run the block on the Fir login node after you put data into project.</p>
+          <details><summary>Group name, write access and “Disk quota exceeded”</summary>
+            <p>List your project groups with <code>id -Gn</code> and the real project paths with <code>readlink -f ~/projects/*</code>. For a folder where labmates also add or change files, use <code>g+rwX</code> in place of <code>g+rX</code>. A file with your personal group can also make Fir report “Disk quota exceeded” while the project still has space. The block fixes that too.</p></details>
+        </div>
+        <div class="sx-card"><h4><span class="fig-n">2</span>Share a folder from your own scratch</h4>
+          <ol class="sx-chain" aria-label="What each command line opens">
+            <li><code>/scratch/&lt;you&gt;</code><b>X</b><small>Pass through, no listing</small></li><li class="is-arrow" aria-hidden="true">→</li>
+            <li><code>tiles/</code><b>rX</b><small>Read the folder</small></li><li class="is-arrow" aria-hidden="true">→</li>
+            <li><code>*.tar</code><b>r</b><small>Read each file, now and later</small></li>
+          </ol>
+          <div class="cmd" data-copy>read -rp "Folder under your scratch to share: " shared
+read -rp "Labmate's Alliance username: " mate
+setfacl -m "u:$mate:X" "$SCRATCH"
+setfacl -R -m "u:$mate:rX" "$shared"
+setfacl -R -d -m "u:$mate:rX" "$shared"
+getfacl -p "$shared"</div>
+          <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>getfacl -p "$shared"</span></div>
+<pre># file: /scratch/&lt;you&gt;/tiles
+user::rwx
+<mark class="ok">user:&lt;labmate&gt;:r-x</mark>
+group::---
+other::---</pre></div>
+<figcaption><span class="src ex">Example</span>The marked line shows that your labmate can read the folder at the same path.</figcaption></figure>
+          <details><summary>Deeper folders, the whole lab, ending the share</summary>
+            <p>If the folder sits deeper, for example <code>$SCRATCH/data/tiles</code>, repeat the first <code>setfacl</code> line for each folder in between, here <code>$SCRATCH/data</code>. To share with the whole lab, replace <code>u:$mate</code> with <code>g:</code> and the project group, for example <code>g:def-&lt;pi&gt;</code>. Files on scratch are still eligible for purge after 60 idle days. To end the share, run this in the same shell:</p>
+            <div class="cmd" data-copy>setfacl -R -x "u:$mate" "$shared"
+setfacl -R -d -x "u:$mate" "$shared"
+setfacl -x "u:$mate" "$SCRATCH"</div></details>
+        </div>
+      </div>
+      <p><a href="https://docs.alliancecan.ca/wiki/Sharing_data">Alliance: sharing data</a>.</p>
+    </div>
     <div class="ref-task" id="check-quota"><h3>Check your own limits on Fir</h3><p>Run this on the login node before staging data. Record the cluster, filesystem, byte limit and file limit. Your home and scratch limits can differ from the historical example. The 500k figure below applies to the project row in that report, not all scratch directories.</p><div class="cmd" data-copy>diskusage_report</div></div>
       <figure class="quota-figure">
         <figcaption>Project storage used</figcaption>
@@ -1532,47 +1673,16 @@ globus endpoint local-id</div>
         <p class="capnote"><span class="src real">Real</span>Fir, 2026-10-28. Names replaced.</p>
       </div>
     </details>
-    <details class="ref-disclosure" id="share-data">
-      <summary>Share data with the lab</summary>
-      <div class="ref-disclosure-body">
-        <p><strong>Project is the lab’s shared space.</strong> Every lab member should be able to read everything under <code>/project/&lt;group&gt;</code>. Put the datasets, final checkpoints and results that others need there, and send your labmates the path.</p>
-        <h4>Open a project folder to the whole group</h4>
-        <p>Run this on the Fir login node after you put data into project. The files then belong to the project group, every member can read them, and new files in the folder keep the same group.</p>
-        <div class="cmd" data-copy>read -rp "Folder under /project to open to the lab: " shared
-read -rp "Project group, for example def-&lt;pi&gt;: " group
-chgrp -R "$group" "$shared"
-chmod -R g+rX "$shared"
-find "$shared" -type d -exec chmod g+s {} +
-find "$shared" ! -group "$group" | head</div>
-        <p>The last line lists files that are still outside the project group, so it should print nothing. For a folder where labmates also add or change files, use <code>g+rwX</code> in place of <code>g+rX</code>. To see your project groups and the real project paths, run <code>id -Gn</code> and <code>readlink -f ~/projects/*</code>.</p>
-        <p>Run the block again whenever you bring files in with <code>mv</code>. A moved file keeps your personal group. Labmates then cannot read it, and Fir can report “Disk quota exceeded” while the project still has space.</p>
-        <h4>Share a folder from your own scratch</h4>
-        <p>Your scratch folder is normally private to you. To let a labmate read a folder where it is, without a second copy, add an access entry for their Alliance username.</p>
-        <div class="cmd" data-copy>read -rp "Folder under your scratch to share: " shared
-read -rp "Labmate's Alliance username: " mate
-setfacl -m "u:$mate:X" "$SCRATCH"
-setfacl -R -m "u:$mate:rX" "$shared"
-setfacl -R -d -m "u:$mate:rX" "$shared"
-getfacl -p "$shared"</div>
-        <p>The first <code>setfacl</code> line lets your labmate pass through your scratch folder without listing it. The next two give read access to the files that exist now and to files you add later. The output of <code>getfacl</code> should contain a line <code>user:&lt;labmate&gt;:r-x</code>. If the shared folder sits deeper, for example <code>$SCRATCH/data/tiles</code>, repeat the first line for each folder in between, here <code>$SCRATCH/data</code>.</p>
-        <p>Your labmate reads the data at the same path, for example <code>ls /scratch/&lt;you&gt;/tiles</code>. To share with the whole lab at once, replace <code>u:$mate</code> with <code>g:</code> and the project group, for example <code>g:def-&lt;pi&gt;</code>. Files on scratch are still eligible for purge after 60 idle days, so data the lab needs for longer belongs in project.</p>
-        <p>To end the share, run this in the same shell:</p>
-        <div class="cmd" data-copy>setfacl -R -x "u:$mate" "$shared"
-setfacl -R -d -x "u:$mate" "$shared"
-setfacl -x "u:$mate" "$SCRATCH"</div>
-        <p><a href="https://docs.alliancecan.ca/wiki/Sharing_data">Alliance: sharing data</a>.</p>
-      </div>
-    </details>
     <details class="ref-disclosure" id="large-transfers">
       <summary>Move a large dataset</summary>
       <div class="ref-disclosure-body">
-        <ol>
-          <li><strong>Laptop to Fir, or Fir to laptop:</strong> <a href="#globus">transfer it with Globus</a>. The task retries by itself and checks each file after the copy.</li>
-          <li><strong>Between clusters:</strong> use Globus between the two Alliance collections. The data goes directly from one cluster to the other, so do not route it through your laptop.</li>
-          <li><strong>To a labmate on the same cluster:</strong> do not copy it. <a href="#share-data">Share the folder that already exists</a>.</li>
-          <li><strong>Many small files:</strong> pack them into one <code>tar</code> archive before the transfer if you have the space. Small files transfer slowly and count against the file quota.</li>
-        </ol>
-        <p>Check the quota at the destination with <code>diskusage_report</code> before you start. Never move restricted research data to an unapproved endpoint.</p>
+        <ul class="tx-routes">
+          <li><span class="tx-ends">Laptop <i aria-hidden="true">⇄</i> Fir</span><strong>Globus</strong><small>Retries by itself and checks each file.</small><a href="#globus">Open the steps <span aria-hidden="true">→</span></a></li>
+          <li><span class="tx-ends">Cluster <i aria-hidden="true">⇄</i> cluster</span><strong>Globus, direct</strong><small>Do not route the data through your laptop.</small><a href="#globus-more">See the route <span aria-hidden="true">→</span></a></li>
+          <li><span class="tx-ends">You <i aria-hidden="true">→</i> labmate, same cluster</span><strong>Share, do not copy</strong><small>Open the folder that already exists.</small><a href="#share-data">Share it <span aria-hidden="true">→</span></a></li>
+          <li><span class="tx-ends">Many small files</span><strong>Pack with tar first</strong><small>Small files are slow and fill the file quota.</small><a href="#check-quota">Check the quota <span aria-hidden="true">→</span></a></li>
+        </ul>
+        <p>Never move restricted research data to an unapproved endpoint.</p>
       </div>
     </details>
     <details class="ref-disclosure" id="node-local-env">

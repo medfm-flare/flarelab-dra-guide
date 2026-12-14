@@ -186,8 +186,6 @@
 }
 .work-chapter .work-step-body > p,
 .work-chapter .work-install-details p { max-width: 68ch; margin: 0 0 12px; }
-.work-chapter .work-step-body > ol { max-width: 68ch; margin: 0 0 12px; padding-left: 1.3em; }
-.work-chapter .work-step-body > ol > li + li { margin-top: 6px; }
 .manual .work-chapter .work-step-body > .cmd { margin: 12px 0; }
 .work-chapter .work-step-body > .work-next-action {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 0;
