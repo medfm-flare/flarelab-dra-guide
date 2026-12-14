@@ -40,4 +40,4 @@ A stylesheet or script that is linked with `?v=` carries the first 8 characters 
 
 - The site is public. Replace usernames, group names and project numbers in every capture with placeholders such as `<user>` and `def-<pi>`.
 - Test every command on the cluster before it goes into the guide.
-- Use real screenshots, never drawn copies of an interface. Name the source under each one. The Globus and Globus Connect Personal screenshots in `assets/img/globus-*` and `assets/img/gcp-*` come from the [Globus documentation](https://docs.globus.org/), except `globus-signin.png`, which was captured from globus.alliancecan.ca.
+- Use real screenshots, never drawn copies of an interface. Name the source under each one. `assets/img/fir-globus-*` were captured on Fir through globus.alliancecan.ca with the username replaced by `<user>`. `globus-signin.png` is the public Alliance sign-in page. `globus-consent.png` and `assets/img/gcp-*` come from the [Globus documentation](https://docs.globus.org/).

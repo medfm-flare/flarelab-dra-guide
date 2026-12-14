@@ -1215,13 +1215,18 @@ sacct -X -j "$job_id" --format=JobID,State,ExitCode,Elapsed</div>
         <article aria-labelledby="globus-fir-title" class="lesson-page" id="globus-fir" tabindex="-1">
           <p class="lesson-progress">Step 2 of 6</p>
           <h3 id="globus-fir-title">Open your Fir folders</h3>
-          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-collection-search.png" style="aspect-ratio:800 / 285"><img alt="Globus File Manager collection search. A name is typed in the Collection field and the matching collection is circled in the results." height="285" src="assets/img/globus-collection-search.png" width="800" loading="lazy" decoding="async"></a>
-<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Type <code>alliancecan#fir-globus</code> in <strong>Collection</strong> and pick the match. On Rorqual it is <code>alliancecan#rorqual</code>.</figcaption></figure>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/fir-globus-search.png" style="aspect-ratio:800 / 226"><img alt="Globus collection search on globus.alliancecan.ca with alliancecan#fir-globus typed in the Collection field and the Fir collection as the only result." height="226" src="assets/img/fir-globus-search.png" width="800" loading="lazy" decoding="async">
+<span class="pin" style="left:15.9%;top:25.7%;width:71.3%;height:13.3%"><b>1 · Type alliancecan#fir-globus</b></span>
+<span class="pin right" style="left:9.6%;top:54.9%;width:88.1%;height:41.6%"><b>2 · Select it</b></span></a>
+<figcaption><span class="src real">Real</span>Fir, 2026-12-14, username shown as <code>&lt;user&gt;</code>. Open <strong>File Manager</strong>, then the <strong>Collection</strong> field. Rorqual is <code>alliancecan#rorqual</code>.</figcaption></figure>
           <div class="lesson-action">
             <p class="lesson-command-label">Fir login node · print your full scratch and project paths for the Path field</p>
             <div class="cmd" data-copy="">printf '%s\n' "$SCRATCH"
 readlink -f ~/projects/*</div>
           </div>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/fir-globus-folder.png" style="aspect-ratio:800 / 372"><img alt="The Fir collection open in the Globus File Manager. The Path field shows /scratch/<user>/hpc-guide-demo/ and the list shows the four example files and the logs folder from the first-job tutorial." height="372" src="assets/img/fir-globus-folder.png" width="800" loading="lazy" decoding="async">
+<span class="pin beside" style="left:16.5%;top:25.3%;width:60.6%;height:7.3%"><b>3 · Your Fir path</b></span></a>
+<figcaption><span class="src real">Real</span>Fir, 2026-12-14, username shown as <code>&lt;user&gt;</code>. Paste a path into <strong>Path</strong> and press Enter. This is the folder from the <a href="#demo">first-job tutorial</a>.</figcaption></figure>
           <dl class="journey-keys">
             <div><dt><span class="journey-file" aria-hidden="true"></span>Working copies</dt><dd><code>/scratch/&lt;user&gt;/</code><small>Purged after 60 idle days</small></dd></div>
             <div><dt><span class="journey-file" aria-hidden="true"></span>Data the lab shares</dt><dd><code>/project/&lt;group&gt;/</code><small>Readable by the whole lab</small></dd></div>
@@ -1276,25 +1281,30 @@ cd globusconnectpersonal-*/
         <article aria-labelledby="globus-transfer-title" class="lesson-page" id="globus-transfer" tabindex="-1">
           <p class="lesson-progress">Step 4 of 6</p>
           <h3 id="globus-transfer-title">Start the transfer</h3>
-          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-second-panel.png" style="aspect-ratio:1250 / 440"><img alt="Globus File Manager with one collection open. Transfer or Sync to has opened a second panel, and an arrow points at its empty Search field." height="440" src="assets/img/globus-second-panel.png" width="1250" loading="lazy" decoding="async">
-<span class="pin left" style="left:41%;top:68.4%;width:12.4%;height:7.4%"><b>1 · Transfer or Sync to…</b></span></a>
-<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Open your laptop collection on the left. <strong>Transfer or Sync to…</strong> opens a second panel: search for <code>alliancecan#fir-globus</code> there and enter the Fir path.</figcaption></figure>
-          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-start-transfer.png" style="aspect-ratio:1250 / 500"><img alt="Globus File Manager with two collections open side by side. Three files are ticked in the left panel and the Start button above it is circled." height="500" src="assets/img/globus-start-transfer.png" width="1250" loading="lazy" decoding="async">
-<span class="pin" style="left:6.6%;top:71.6%;width:44.8%;height:26%"><b>2 · Tick what to send</b></span>
-<span class="pin below" style="left:44.6%;top:33.6%;width:16.2%;height:6.3%"><b>3 · Label, sync</b></span></a>
-<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Tick the files or folders, then select <strong>Start</strong> above them. Under <strong>Transfer &amp; Timer Options</strong>, add a label and turn on sync when you repeat an interrupted upload.</figcaption></figure>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/fir-globus-two-panels.png" style="aspect-ratio:800 / 380"><img alt="The Globus File Manager in the two-panel layout: Fir on the left with four files ticked, Rorqual on the right. The Start button above the left panel is active." height="380" src="assets/img/fir-globus-two-panels.png" width="800" loading="lazy" decoding="async">
+<span class="pin left" style="left:88.1%;top:2.6%;width:10.6%;height:6.8%"><b>1 · Two panels</b></span>
+<span class="pin" style="left:7.25%;top:49.5%;width:44.9%;height:39%"><b>2 · Tick what to send</b></span>
+<span class="pin left" style="left:19.1%;top:33.9%;width:12.5%;height:6.3%"><b>3 · Start</b></span></a>
+<figcaption><span class="src real">Real</span>Fir, 2026-12-14, username shown as <code>&lt;user&gt;</code>. Here Fir is on the left and Rorqual on the right. Put your laptop collection in one panel and Fir in the other: it works the same way. <strong>Start</strong> sends from its own side.</figcaption></figure>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/fir-globus-options.png" style="aspect-ratio:800 / 436"><img alt="Transfer and Timer Options open under the Start buttons, with Use auto-generated label ticked and transfer settings such as apply sync level unticked." height="436" src="assets/img/fir-globus-options.png" width="800" loading="lazy" decoding="async">
+<span class="pin below" style="left:44.4%;top:29.6%;width:19%;height:5.6%"><b>Before Start</b></span>
+<span class="pin beside" style="left:25.6%;top:44.7%;width:19.6%;height:4.1%"><b>Untick to name the task</b></span>
+<span class="pin beside" style="left:25.6%;top:61%;width:14.4%;height:4.1%"><b>Tick to resume an interrupted upload</b></span></a>
+<figcaption><span class="src real">Real</span>Fir, 2026-12-14, username shown as <code>&lt;user&gt;</code>. <strong>Transfer &amp; Timer Options</strong> applies to the next <strong>Start</strong>.</figcaption></figure>
           <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg><span><b>Many small files?</b> Pack them into one <code>tar</code> archive first. Send restricted research data only to storage approved for it.</span></p>
           <nav aria-label="Step 4 navigation" class="lesson-pager"><a class="lesson-prev" href="#globus-laptop"><span aria-hidden="true">←</span> Previous</a><a class="lesson-next" href="#globus-verify">Next · Verify <span aria-hidden="true">→</span></a></nav>
         </article>
         <article aria-labelledby="globus-verify-title" class="lesson-page" id="globus-verify" tabindex="-1">
           <p class="lesson-progress">Step 5 of 6</p>
           <h3 id="globus-verify-title">Check the task and the copy</h3>
-          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-activity.png" style="aspect-ratio:1250 / 420"><img alt="The Globus Activity page with one finished transfer task and an arrow to Activity in the left sidebar." height="420" src="assets/img/globus-activity.png" width="1250" loading="lazy" decoding="async"></a>
-<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>. Open <strong>Activity</strong> and select the task. Globus also emails you when it ends.</figcaption></figure>
-          <figure class="fig-block"><a class="cap gx-real" href="assets/img/globus-task-detail.png" style="aspect-ratio:1250 / 590"><img alt="Details of a finished Globus transfer task: the condition is SUCCEEDED and a summary box lists files and bytes transferred." height="590" src="assets/img/globus-task-detail.png" width="1250" loading="lazy" decoding="async">
-<span class="pin beside" style="left:29.6%;top:48.6%;width:8.2%;height:4.4%"><b>SUCCEEDED</b></span>
-<span class="pin left" style="left:79.4%;top:38.6%;width:15.6%;height:9.4%"><b>Compare with Fir</b></span></a>
-<figcaption><span class="src real">Real</span>Screenshot from the <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus documentation</a>.</figcaption></figure>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/fir-globus-activity.png" style="aspect-ratio:800 / 404"><img alt="The Globus Activity page with one finished task from the Fir collection to alliancecan#rorqual, marked transfer completed." height="404" src="assets/img/fir-globus-activity.png" width="800" loading="lazy" decoding="async">
+<span class="pin bare" style="left:0%;top:33.9%;width:7.1%;height:10.9%"><b></b></span>
+<span class="pin right" style="left:9.4%;top:79.7%;width:88.75%;height:20%"><b>Select your task</b></span></a>
+<figcaption><span class="src real">Real</span>Fir, 2026-12-14, username shown as <code>&lt;user&gt;</code>. Open <strong>Activity</strong> in the left bar. Globus also emails you when the task ends.</figcaption></figure>
+          <figure class="fig-block"><a class="cap gx-real" href="assets/img/fir-globus-task.png" style="aspect-ratio:800 / 556"><img alt="Details of a finished transfer from Fir to Rorqual: condition SUCCEEDED, 1,402 files and 46 directories, 79.88 GB transferred in 30 minutes." height="556" src="assets/img/fir-globus-task.png" width="800" loading="lazy" decoding="async">
+<span class="pin beside" style="left:9%;top:68.5%;width:12.9%;height:6.3%"><b>Must say SUCCEEDED</b></span>
+<span class="pin left" style="left:63.4%;top:44.6%;width:16.6%;height:23%"><b>Compare with Fir</b></span></a>
+<figcaption><span class="src real">Real</span>Fir, 2026-12-14, username shown as <code>&lt;user&gt;</code>. A real task: 1,402 files and 79.88 GB from Fir to Rorqual in 30 minutes.</figcaption></figure>
           <div class="lesson-action">
             <p class="lesson-command-label">Fir login node · count what arrived</p>
             <div class="cmd" data-copy="">read -rp "Destination folder on Fir: " dest
@@ -1302,7 +1312,7 @@ find "$dest" -type f | wc -l
 du -sh --apparent-size "$dest"
 diskusage_report</div>
           </div>
-          <p>The file count must equal <strong>Files Transferred</strong>. <code>du</code> counts in units of 1024, so 39G on Fir is the same as 41.9 GB in Globus. Delete the copy on your laptop only after they agree.</p>
+          <p>The file count must equal <strong>Files Transferred</strong>. <code>du</code> counts in units of 1024 and rounds up, so 75G on Fir is the same as 79.88 GB in Globus. Delete the copy on your laptop only after they agree.</p>
           <nav aria-label="Step 5 navigation" class="lesson-pager"><a class="lesson-prev" href="#globus-transfer"><span aria-hidden="true">←</span> Previous</a><a class="lesson-next" href="#globus-more">Next · Other routes <span aria-hidden="true">→</span></a></nav>
         </article>
         <article aria-labelledby="globus-more-title" class="lesson-page" id="globus-more" tabindex="-1">
