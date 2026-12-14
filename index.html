@@ -1620,12 +1620,13 @@ globus endpoint local-id</div>
       </div>
       <div class="sx-how">
         <div class="sx-card"><h4><span class="fig-n">1</span>Open a project folder to the whole group</h4>
-          <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>ls -l, before and after</span></div>
-<pre><span class="dim"># moved in with mv: your own group</span>
--rw-r----- &lt;you&gt; <mark class="bad">&lt;you&gt;</mark>    tiles.tar
-<span class="dim"># after the block: project group</span>
--rw-<mark class="ok">r</mark>----- &lt;you&gt; <mark class="ok">def-&lt;pi&gt;</mark> tiles.tar</pre></div>
-<figcaption><span class="src ex">Example</span>The fourth column is the group. It must be the project group.</figcaption></figure>
+          <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>Fir · ls -l, before and after</span></div>
+<pre><span class="p">$</span> ls -l tiles.tar
+-rw-r----- 1 &lt;user&gt; <mark class="bad">&lt;user&gt;</mark> 10240 Dec 13 23:14 tiles.tar
+<span class="p">$</span> chgrp -R rrg-&lt;pi&gt; . &amp;&amp; chmod -R g+rX .
+<span class="p">$</span> ls -l tiles.tar
+-rw-r----- 1 &lt;user&gt; <mark class="ok">rrg-&lt;pi&gt;</mark> 10240 Dec 13 23:14 tiles.tar</pre></div>
+<figcaption><span class="src real">Real</span>Real output on Fir, 2026-12-14, from a test folder in scratch. Usernames shown as <code>&lt;user&gt;</code>, the group as <code>rrg-&lt;pi&gt;</code>. The fourth column is the group: a new file, or one you <code>mv</code> into project, keeps your own group until the block changes it.</figcaption></figure>
           <div class="cmd" data-copy>read -rp "Folder under /project to open to the lab: " shared
 read -rp "Project group, for example def-&lt;pi&gt;: " group
 chgrp -R "$group" "$shared"
@@ -1648,13 +1649,21 @@ setfacl -m "u:$mate:X" "$SCRATCH"
 setfacl -R -m "u:$mate:rX" "$shared"
 setfacl -R -d -m "u:$mate:rX" "$shared"
 getfacl -p "$shared"</div>
-          <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>getfacl -p "$shared"</span></div>
-<pre># file: /scratch/&lt;you&gt;/tiles
+          <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>Fir · getfacl -p "$shared"</span></div>
+<pre># file: /scratch/&lt;user&gt;/tiles
+# owner: &lt;user&gt;
+# group: &lt;user&gt;
 user::rwx
 <mark class="ok">user:&lt;labmate&gt;:r-x</mark>
-group::---
-other::---</pre></div>
-<figcaption><span class="src ex">Example</span>The marked line shows that your labmate can read the folder at the same path.</figcaption></figure>
+group::r-x
+mask::r-x
+other::---
+default:user::rwx
+<mark class="ok">default:user:&lt;labmate&gt;:r-x</mark>
+default:group::r-x
+default:mask::r-x
+default:other::---</pre></div>
+<figcaption><span class="src real">Real</span>Real output on Fir, 2026-12-14, from a test folder in scratch. Usernames shown as <code>&lt;user&gt;</code> and <code>&lt;labmate&gt;</code>. The first marked line lets your labmate read the folder at the same path. The <code>default:</code> line gives new files the same access. Removing the share put the scratch folder back as it was.</figcaption></figure>
           <details><summary>Deeper folders, the whole lab, ending the share</summary>
             <p>If the folder sits deeper, for example <code>$SCRATCH/data/tiles</code>, repeat the first <code>setfacl</code> line for each folder in between, here <code>$SCRATCH/data</code>. To share with the whole lab, replace <code>u:$mate</code> with <code>g:</code> and the project group, for example <code>g:def-&lt;pi&gt;</code>. Files on scratch are still eligible for purge after 60 idle days. To end the share, run this in the same shell:</p>
             <div class="cmd" data-copy>setfacl -R -x "u:$mate" "$shared"
