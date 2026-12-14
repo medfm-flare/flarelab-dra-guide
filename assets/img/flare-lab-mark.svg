@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 48">
+  <title>FLARE Lab slices</title>
+  <style>
+    path { fill: #191917; }
+    @media (prefers-color-scheme: dark) { path { fill: #f5f2ea; } }
+  </style>
+  <path d="M11 3h12l-9 42H2z M26 12h11l-5 24H21z M41 19h9l-2 10h-9z"/>
+</svg>

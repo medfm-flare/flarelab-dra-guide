@@ -1,0 +1,1811 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FLARE Lab HPC Guide</title>
+<meta name="description" content="How FLARE Lab trains on the Alliance cluster Fir with Claude Code and the lab's DRA-skills: setup, a follow-along demo, and real output.">
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/img/flare-lab-mark.svg">
+<meta name="theme-color" content="#f5f7f9">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guide.css">
+<link rel="stylesheet" href="assets/reader.css?v=e9699aea">
+<link rel="stylesheet" href="assets/reference.css?v=c75984b8">
+<link rel="stylesheet" href="assets/walkthrough.css?v=5feb7704">
+<link rel="stylesheet" href="assets/field-guide.css?v=40cca5fc">
+<link rel="stylesheet" href="assets/index-work.css?v=641d13cb">
+<link rel="stylesheet" href="assets/index-reference.css?v=a25a7aea">
+<link rel="stylesheet" href="assets/job-journey.css?v=5f48a805">
+<link rel="stylesheet" href="assets/resource-studio.css">
+<link rel="stylesheet" href="assets/run-scenes.css">
+<link rel="stylesheet" href="assets/run-replay.css">
+<link rel="stylesheet" href="assets/work-chapters.css?v=e05976d6">
+<link rel="stylesheet" href="assets/ref-chapters.css?v=6b939bf3">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="fir">
+<a class="skip-guide" href="#manual">Skip to content</a>
+<header class="guide-mast">
+  <a class="guide-brand" href="#cover" aria-label="FLARE Lab HPC Guide home"><img class="lab-signature" src="assets/img/flare-lab.svg" width="337" height="54" alt="FLARE Lab"></a>
+  <span class="guide-name">HPC field guide</span>
+  <nav aria-label="Guide navigation">
+    <a class="mast-index" href="#topics">Index</a>
+    <details class="chapter-menu"><summary>Contents</summary>
+      <div class="chapter-links">
+        <a class="directory-link" href="#workbench">Workbench <span aria-hidden="true">→</span></a>
+        <a class="directory-link" href="#topics">Guide index <span aria-hidden="true">→</span></a>
+      </div>
+    </details>
+  </nav>
+</header>
+<section class="cover" id="cover" aria-labelledby="cover-title">
+  <div class="press-cover">
+    <div class="cover-copy">
+      <h1 id="cover-title">Hello, Fir.</h1>
+      <p>Follow one real GPU job from your laptop to its final log. New to Fir? <a href="#setup">Set up access first</a>.</p>
+      <div class="cover-actions">
+        <a class="action-primary" href="#demo">Run your first job <span aria-hidden="true">→</span></a>
+        <a href="#profile">Start an interactive job</a>
+      </div>
+    </div>
+    <div class="press-object">
+      <img class="press-render" src="assets/img/fir-press.webp" width="1200" height="990" alt="A miniature silver job printer feeds a paper slip marked hello-gpu and H100 / 10 GB." fetchpriority="high">
+      <details class="job-slip">
+        <summary><span aria-hidden="true" class="slip-plus">+</span><span class="slip-open">Read the job slip</span><span class="slip-close">Close slip</span></summary>
+        <div class="slip-paper">
+          <h2>hello-gpu</h2>
+          <p>Inside the recorded batch script</p>
+          <dl>
+            <div><dt>Request</dt><dd>1 × 10 GB H100 slice</dd></div>
+            <div><dt>Time limit</dt><dd>10 minutes</dd></div>
+            <div><dt>Write output to</dt><dd><code>logs/%x_%j.out</code></dd></div>
+          </dl>
+          <a href="#hello-gpu-archive">Open the script <span aria-hidden="true">↗</span></a>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<main id="manual" class="manual wrap" tabindex="-1">
+  <nav class="workbench" id="workbench" aria-labelledby="bench-title">
+    <div class="bench-head">
+      <h2 id="bench-title">Workbench</h2>
+      <a href="#topics">Guide index <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="bench-objects">
+      <a class="bench-piece paper-piece" href="#overview">
+        <img src="assets/img/fir-ticket.webp" width="640" height="430" alt="" loading="lazy" decoding="async">
+        <div><h3>Your first job</h3><p>Follow hello-gpu from laptop to log.</p></div>
+      </a>
+      <a class="bench-piece memory-piece" href="#task-topics">
+        <img src="assets/img/fir-memory.webp" width="640" height="430" alt="" loading="lazy" decoding="async">
+        <div><h3>Run your own work</h3><p>Batch, interactive, parallel or file transfer.</p></div>
+      </a>
+      <a class="bench-piece file-piece" href="#reference-topics">
+        <img src="assets/img/fir-files.webp" width="640" height="430" alt="" loading="lazy" decoding="async">
+        <div><h3>Cluster reference</h3><p>Resources, limits and lab rules.</p></div>
+      </a>
+    </div>
+  </nav>
+  <nav class="task-index" id="topics" aria-labelledby="topics-title">
+    <div class="topics-head">
+      <h2 id="topics-title">Guide index</h2>
+      <div class="topic-search" hidden>
+        <label for="topic-query">Find a task or command</label>
+        <input id="topic-query" type="search" placeholder="Try GPU account, salloc or seff" autocomplete="off">
+      </div>
+    </div>
+    <p class="search-result" role="status"></p>
+    <ul class="topic-matches" aria-label="Matching topics" hidden></ul>
+    <div class="topic-groups">
+      <div class="topic-group" id="first-job-topics">
+        <div class="topic-group-heading"><h3>Your first job</h3></div>
+        <ol>
+          <li data-terms="orientation laptop login node scheduler introduction Slurm basics start"><a class="topic-tile" href="#overview" aria-label="Trace the job path">
+              <div class="index-scene learn-path" aria-hidden="true">
+                <i class="learn-cable"></i>
+                <img class="learn-terminal" src="assets/img/journey-laptop.webp" alt="" width="800" height="560" loading="lazy" decoding="async">
+                <img class="learn-node" src="assets/img/journey-login.webp" alt="" width="800" height="560" loading="lazy" decoding="async">
+                <b class="index-order">1</b>
+              </div>
+              <span class="tile-caption">Trace the job path<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="register registration Duo MFA SSH login connect key credentials sponsor"><a class="topic-tile" href="#setup" aria-label="Set up access to Fir">
+              <div class="index-scene learn-key" aria-hidden="true">
+                <i class="key-object"><i class="key-shaft"></i><i class="key-bow"></i></i>
+                <b class="index-order">2</b>
+              </div>
+              <span class="tile-caption">Set up Fir access<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="hello-gpu first tutorial walkthrough example GPU run batch seven steps sbatch"><a class="topic-tile" href="#demo" aria-label="Run your first batch job">
+              <div class="index-scene learn-receipt" aria-hidden="true">
+                <img class="learn-printer" src="assets/img/fir-press.webp" alt="" width="1200" height="990" loading="lazy" decoding="async">
+                <b class="index-order">3</b>
+              </div>
+              <span class="tile-caption">Run your first job<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="which GPUs are free GPU availability partition-stats free nodes" data-lookup hidden><a href="#step-3">Check the GPU queue<span aria-hidden="true">→</span></a></li>
+          <li data-terms="gpu_hello.py hello_gpu.sh test script sample files tar" data-lookup hidden><a href="#step-4">Download and transfer the example files<span aria-hidden="true">→</span></a></li>
+          <li data-terms="hello-gpu log output results seff exit code" data-lookup hidden><a href="#step-7">Read the log for your first job<span aria-hidden="true">→</span></a></li>
+        </ol>
+      </div>
+      <div class="topic-group" id="task-topics">
+        <div class="topic-group-heading"><h3>Run your own work</h3></div>
+        <ul>
+          <li data-terms="train model training lifecycle smoke test sbatch workflow harvest batch script"><a class="topic-tile" href="#loop" aria-label="Run your own batch experiment">
+              <div class="index-scene work-loop" aria-hidden="true">
+                <i class="iw-batch-trace"></i>
+                <img class="iw-batch-script" src="assets/img/fir-ticket.webp" alt="" width="640" height="430" loading="lazy" decoding="async">
+                <img class="iw-batch-queue" src="assets/img/journey-queue.webp" alt="" width="800" height="560" loading="lazy" decoding="async">
+                <span class="iw-batch-label">sbatch</span>
+              </div>
+              <span class="tile-caption">Batch experiment<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="salloc srun start open get session shell debugging profile model peak GPU memory PyTorch interactive allocation"><a class="topic-tile" href="#profile" aria-label="Run an interactive GPU job">
+              <div class="index-scene work-profile" aria-hidden="true">
+                <i class="iw-session-cord"></i>
+                <div class="iw-session-screen"><i></i><code>salloc</code></div>
+                <img class="iw-session-gpu" src="assets/img/journey-gpu.webp" alt="" width="800" height="560" loading="lazy" decoding="async">
+              </div>
+              <span class="tile-caption">Interactive GPU job<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="profile my model before a long run measure peak GPU VRAM real training torch cuda memory" data-lookup hidden><a href="#model-profile">Profile your model before a long run<span aria-hidden="true">→</span></a></li>
+          <li data-terms="array parallel sweep configurations independent tasks hyperparameters learning rate"><a class="topic-tile" href="#parallel" aria-label="Run a Slurm job array">
+              <div class="index-scene work-parallel" aria-hidden="true">
+                <div class="iw-array-board">
+                  <div class="iw-array-chip"><span>array</span><b>0–2</b></div>
+                  <i class="iw-array-spine"></i>
+                  <div class="iw-array-output"><span>…_0.out</span><span>…_1.out</span><span>…_2.out</span></div>
+                </div>
+              </div>
+              <span class="tile-caption">Job array<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="Globus transfer upload download large dataset files laptop Fir cluster move data collection Globus Connect Personal alliancecan#fir-globus"><a class="topic-tile" href="#globus" aria-label="Transfer files with Globus">
+              <div class="index-scene work-globus" aria-hidden="true">
+                <i class="iw-globus-trace"></i>
+                <img class="iw-globus-laptop" src="assets/img/journey-laptop.webp" alt="" width="800" height="560" loading="lazy" decoding="async">
+                <img class="iw-globus-files" src="assets/img/fir-files.webp" alt="" width="640" height="430" loading="lazy" decoding="async">
+                <span class="iw-globus-label">Globus</span>
+              </div>
+              <span class="tile-caption">Globus transfers<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="Globus login log in sign in organization Digital Research Alliance of Canada CCDB portal" data-lookup hidden><a href="#globus-signin">Sign in to Globus<span aria-hidden="true">→</span></a></li>
+          <li data-terms="Globus Connect Personal install setup laptop macOS Mac Windows Linux folders access" data-lookup hidden><a href="#globus-laptop">Install Globus Connect Personal<span aria-hidden="true">→</span></a></li>
+          <li data-terms="DRA-skills DRA-config installer clone assistant prompts Claude Code"><a class="topic-tile" href="#skills" aria-label="Set up Claude lab tools for your project">
+              <div class="index-scene work-skills" aria-hidden="true">
+                <img class="iw-skills-laptop" src="assets/img/journey-laptop.webp" alt="" width="800" height="560" loading="lazy" decoding="async">
+                <ul class="iw-skill-dock"><li>onboard</li><li>slurm-job</li></ul>
+              </div>
+              <span class="tile-caption">Claude lab tools<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+        </ul>
+      </div>
+      <div class="topic-group" id="reference-topics">
+        <div class="topic-group-heading"><h3>Cluster reference</h3></div>
+        <ul>
+          <li data-terms="account allocation to charge billing group CCDB sshare --account"><a class="topic-tile" href="#accounts" aria-label="Find GPU accounts to charge for your project">
+              <div class="index-scene ref-accounts" aria-hidden="true"><div class="ref-idcard"><i class="ref-idchip"></i><div><small>Slurm account</small><b>def-&lt;pi&gt;_gpu</b></div><i class="ref-contacts"></i></div></div>
+              <span class="tile-caption">GPU accounts<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="GPU sizes comparison hardware break-even GPU memory MIG VRAM CPU host RAM resource Slurm directive 10 20 40 80 GB"><a class="topic-tile" href="#sizing" aria-description="H100 GPU memory options are 10, 20, 40 and 80 GB." aria-label="Compare GPUs, CPUs &amp; RAM for an H100 request">
+              <div class="index-scene ref-sizing" aria-hidden="true"><small class="ref-unit">H100 · GB</small><div class="ref-bars"><div><i style="--fill:12.5%"></i><b>10</b></div><div><i style="--fill:25%"></i><b>20</b></div><div><i style="--fill:50%"></i><b>40</b></div><div><i style="--fill:100%"></i><b>80</b></div></div></div>
+              <span class="tile-caption">GPUs, CPUs &amp; RAM<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="storage locations and quotas diskusage_report home quota full files scratch project node disk checkpoints node-local SSD venv large file transfer sharing shared space"><a class="topic-tile" href="#storage" aria-label="Storage &amp; quotas across home, project and scratch">
+              <div class="index-scene ref-storage" aria-hidden="true"><img src="assets/img/fir-files.webp" width="640" height="430" alt="" loading="lazy" decoding="async"><div class="ref-locations"><b>Home</b><b>Scratch</b><b>Project</b><b>Node disk</b></div></div>
+              <span class="tile-caption">Storage &amp; quotas<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="squeue sacct progress of my job my job failed pending errors monitoring status running queue failed OOM timeout exit code"><a class="topic-tile" href="#states" aria-description="A successful job can move from pending to running to completed." aria-label="Read job states &amp; logs or diagnose a failure">
+              <div class="index-scene ref-states" aria-hidden="true"><div class="ref-rail"></div><div class="ref-stops"><b class="ref-pending"><i></i><small>Pending</small></b><b class="ref-running"><i></i><small>Running</small></b><b class="ref-done"><i></i><small>Done</small></b></div></div>
+              <span class="tile-caption">Job states &amp; logs<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="lab guidelines policy priority utilization efficiency fair-share"><a class="topic-tile" href="#rules" aria-description="Lab target during steady compute-bound training: at least 90 percent GPU busy time." aria-label="Lab rules for shared compute">
+              <div class="index-scene ref-rules" aria-hidden="true"><div class="ref-threshold"><small>Training GPU target</small><b>≥90<i>% busy</i></b></div><div class="ref-dial"><i></i></div></div>
+              <span class="tile-caption">Lab rules<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="switch clusters differences Rorqual Trillium Narval alternative login limits home walltime"><a class="topic-tile" href="#rorqual" aria-description="Recorded home quota for the lab account: 19 TiB on Fir and 50 GB on Rorqual." aria-label="Compare Fir &amp; Rorqual cluster limits">
+              <div class="index-scene ref-rorqual" aria-hidden="true"><small class="ref-home-label">Lab /home limit</small><div class="ref-sites"><div><i class="ref-server ref-server-f"><i></i><i></i></i><b>Fir <em>19 TiB</em></b></div><div><i class="ref-server ref-server-r"><i></i><i></i></i><b>Rorqual <em>50 GB</em></b></div></div></div>
+              <span class="tile-caption">Fir &amp; Rorqual<span class="tile-arrow" aria-hidden="true">↗</span></span>
+            </a></li>
+          <li data-terms="GPU busy utilization target 90 percent nvidia-smi MIG" data-lookup hidden><a href="#rule-gpu">Measure GPU utilization<span aria-hidden="true">→</span></a></li>
+          <li data-terms="sprio sshare queue priority accounts fair-share billable resources" data-lookup hidden><a href="#rule-fairshare">Check fair-share and priority<span aria-hidden="true">→</span></a></li>
+          <li data-terms="share data lab labmate teammate setfacl getfacl ACL chgrp chmod group permission denied project shared space scratch folder access" data-lookup hidden><a href="#share-data">Share data with the lab<span aria-hidden="true">→</span></a></li>
+          <li data-terms="large dataset upload download move copy rsync scp tar between clusters" data-lookup hidden><a href="#large-transfers">Move a large dataset<span aria-hidden="true">→</span></a></li>
+          <li data-terms="home quota almost full diskusage_report file count inodes free space" data-lookup hidden><a href="#check-quota">Check your storage quota<span aria-hidden="true">→</span></a></li>
+          <li data-terms="CPU efficiency host memory usage seff resource right-sizing" data-lookup hidden><a href="#rule-sizing">Review a finished job with seff<span aria-hidden="true">→</span></a></li>
+          <li data-terms="my job failed troubleshoot failure out of memory exit code timeout" data-lookup hidden><a href="#fixes">Diagnose a failed job<span aria-hidden="true">→</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <nav class="reader-return" aria-label="Chapter location" hidden><a href="#topics"><span aria-hidden="true">←</span> Guide index</a><span aria-hidden="true">/</span><a class="reader-group" href="#topics"></a><span class="course-position"></span></nav>
+  <section id="overview" class="guide-section">
+    <div class="head"><div><h2>Trace the path of a GPU job</h2>
+      <p class="sub">Follow <code>hello-gpu</code> from your laptop to its final log. Select a stop to see what happens there.</p></div></div>
+    <div class="job-journey">
+      <nav class="journey-route" aria-label="Job path stages">
+        <a id="journey-stop-laptop" href="#journey-laptop"><span class="journey-stop" aria-hidden="true"></span><span>Laptop</span></a>
+        <a id="journey-stop-login" href="#journey-login"><span class="journey-stop" aria-hidden="true"></span><span>Login</span></a>
+        <a id="journey-stop-queue" href="#journey-queue"><span class="journey-stop" aria-hidden="true"></span><span>Queue</span></a>
+        <a id="journey-stop-gpu" href="#journey-gpu"><span class="journey-stop" aria-hidden="true"></span><span>GPU</span></a>
+        <a id="journey-stop-logs" href="#journey-logs"><span class="journey-stop" aria-hidden="true"></span><span>Job log</span></a>
+      </nav>
+      <div class="journey-panels">
+        <article id="journey-laptop" class="journey-panel" aria-labelledby="journey-title-laptop">
+          <figure class="journey-scene">
+            <img src="assets/img/journey-laptop.webp" alt="An open silver laptop displaying a cobalt terminal window." width="800" height="560" decoding="async" loading="lazy">
+            <figcaption>Your laptop</figcaption>
+          </figure>
+          <div class="journey-story">
+            <h3 id="journey-title-laptop">Connect to Fir</h3>
+            <p>Run SSH on your laptop and approve Duo on your phone. Your terminal now controls a Fir login node.</p>
+            <dl class="journey-data"><dt>Local terminal</dt><dd><code>ssh fir.alliancecan.ca</code></dd></dl>
+            <a class="journey-more" href="#step-1">Try the login step <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article id="journey-login" class="journey-panel" aria-labelledby="journey-title-login">
+          <figure class="journey-scene">
+            <img src="assets/img/journey-login.webp" alt="Two stacked login appliances with network ports and a blue release latch." width="800" height="560" decoding="async" loading="lazy">
+            <figcaption>Fir login node</figcaption>
+          </figure>
+          <div class="journey-story">
+            <h3 id="journey-title-login">Send the script to Slurm</h3>
+            <p>With your script and logs directory ready on scratch, submit once. Slurm returns a job ID.</p>
+            <dl class="journey-data"><dt>From the demo directory</dt><dd><code>sbatch hello_gpu.sh</code></dd></dl>
+            <a class="journey-more" href="#step-5">Open the submission step <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article id="journey-queue" class="journey-panel" aria-labelledby="journey-title-queue">
+          <figure class="journey-scene">
+            <img src="assets/img/journey-queue.webp" alt="A blue job ticket waiting between two silver tickets on a short conveyor belt." width="800" height="560" decoding="async" loading="lazy">
+            <figcaption>Slurm scheduler</figcaption>
+          </figure>
+          <div class="journey-story">
+            <h3 id="journey-title-queue">Wait for a turn</h3>
+            <p>Fir reported <code>PD (Priority)</code>. The request stays queued until Slurm assigns the GPU.</p>
+            <dl class="journey-data"><dt>Check from the login node</dt><dd><code>squeue -u $USER</code></dd></dl>
+            <a class="journey-more" href="#step-6">Inspect the queue example <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article id="journey-gpu" class="journey-panel" aria-labelledby="journey-title-gpu">
+          <figure class="journey-scene">
+            <img src="assets/img/run-gpu-10.webp" alt="A silver compute package with one of eight memory blocks highlighted for the 10 GB request." width="800" height="560" decoding="async" loading="lazy">
+            <figcaption>Fir compute node</figcaption>
+          </figure>
+          <div class="journey-story">
+            <h3 id="journey-title-gpu">Run on the assigned GPU</h3>
+            <p>Python runs on the allocated 10 GB H100 slice. The matrix test writes its peak CUDA memory to the log.</p>
+            <dl class="journey-data"><dt>Requested accelerator</dt><dd><code>nvidia_h100_80gb_hbm3_1g.10gb:1</code></dd></dl>
+            <a class="journey-more" href="#step-4">Inspect the GPU job script <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article id="journey-logs" class="journey-panel" aria-labelledby="journey-title-logs">
+          <figure class="journey-scene">
+            <img src="assets/img/journey-logs.webp" alt="A compact silver receipt printer feeding out a strip of results." width="800" height="560" decoding="async" loading="lazy">
+            <figcaption>Job output</figcaption>
+          </figure>
+          <div class="journey-story">
+            <h3 id="journey-title-logs">Read the results</h3>
+            <p>The log recorded <strong>1.03 GiB</strong> of GPU memory. <code>seff</code> reported <strong>1.63 GB</strong> of host RAM.</p>
+            <dl class="journey-data"><dt>Output path in the script</dt><dd><code>logs/%x_%j.out</code></dd></dl>
+            <a class="journey-more" href="#step-7">Read the archived output <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </div>
+    <details class="ref-disclosure">
+      <summary>See the Slurm request from the November 13 run</summary>
+      <div class="ref-disclosure-body">
+    <figure class="play">
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>Fir · hello_gpu.sh</span></div>
+        <div class="pl">
+          <pre>#SBATCH --gpus-per-node=<mark class="ok">nvidia_h100_80gb_hbm3_1g.10gb:1</mark>
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --time=00:10:00</pre>
+        </div>
+      </div>
+      <figcaption>Four directives from the <a href="#hello-gpu-archive">submitted script</a>. The final <code>:1</code> requests one slice.</figcaption>
+    </figure>
+      </div>
+    </details>
+    <nav class="chapter-handoff" aria-label="Continue the first-job tutorial"><a href="#setup">Next · Set up Fir access →</a><a href="#demo">Already connected? Run your first job</a></nav>
+  </section>
+
+  <section id="setup" class="guide-section lesson" data-walkthrough>
+    <div class="head lesson-heading"><div><h2>Get access to Fir</h2><p>You’ll need your PI’s approval, Duo on your phone and an SSH key on your laptop.</p></div></div>
+    <div class="lesson-shell">
+      <nav class="lesson-outline" aria-label="Account setup steps">
+        <ol>
+          <li><a href="#setup-step-1"><span class="lesson-number" aria-hidden="true">1</span><span>Register</span></a></li>
+          <li><a href="#setup-step-2"><span class="lesson-number" aria-hidden="true">2</span><span>Add Duo</span></a></li>
+          <li><a href="#setup-step-3"><span class="lesson-number" aria-hidden="true">3</span><span>Upload a key</span></a></li>
+          <li><a href="#setup-step-4"><span class="lesson-number" aria-hidden="true">4</span><span>SSH config</span></a></li>
+        </ol>
+      </nav>
+      <div class="lesson-pages">
+        <article aria-labelledby="setup-step-1-title" class="lesson-page" id="setup-step-1" tabindex="-1">
+          <p class="lesson-progress">Step 1 of 4</p>
+          <h3 id="setup-step-1-title">Register with your PI as sponsor</h3>
+          <ol class="access-path" aria-label="Action sequence"><li><span class="access-icon access-person" aria-hidden="true"></span>Get your PI’s CCRI</li><li><span class="access-icon access-form" aria-hidden="true"></span>Apply in CCDB</li><li><span class="access-icon access-check" aria-hidden="true"></span>Wait for approval</li></ol>
+          <a class="lesson-external" href="https://ccdb.alliancecan.ca/account_application">Open CCDB registration <span aria-hidden="true">↗</span></a>
+          <details class="lesson-evidence">
+            <summary>See the registration screen</summary>
+            <div class="lesson-disclosure">
+              <figure><a class="cap" href="assets/img/ccdb-register.png"><img alt="The first page of CCDB registration: agree to the Alliance policies, then fill in your details and your sponsor's CCRI." height="900" src="assets/img/ccdb-register.png" width="1200" loading="lazy" decoding="async">
+<span class="pin below" style="left:2.3%;top:41.3%;width:10.6%;height:5.2%"><b>Start here</b></span></a>
+<figcaption><span class="src real">Real</span><a href="https://ccdb.alliancecan.ca/account_application">ccdb.alliancecan.ca</a> → Register, public page.</figcaption></figure>
+            </div>
+          </details>
+          <nav aria-label="Step 1 navigation" class="lesson-pager">
+            <a class="lesson-next" href="#setup-step-2">Next · Add Duo <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="setup-step-2-title" class="lesson-page" id="setup-step-2" tabindex="-1">
+          <p class="lesson-progress">Step 2 of 4</p>
+          <h3 id="setup-step-2-title">Enroll your phone in Duo</h3>
+          <ol class="access-path" aria-label="Action sequence"><li><span class="access-icon access-person" aria-hidden="true"></span>My Account</li><li><span class="access-icon access-lock" aria-hidden="true"></span>Multifactor Authentication</li><li><span class="access-icon access-phone" aria-hidden="true"></span>Add new device</li></ol>
+          <a class="lesson-external" href="https://ccdb.alliancecan.ca/">Open CCDB <span aria-hidden="true">↗</span></a>
+          <details class="lesson-evidence">
+            <summary>See the Duo device screen</summary>
+            <div class="lesson-disclosure">
+              <figure><a class="cap" href="assets/img/ccdb-mfa.png?v=2"><img alt="CCDB Multifactor Authentication Management page with one registered Duo Mobile device and an Add new device button." height="600" src="assets/img/ccdb-mfa.png?v=2" width="800" loading="lazy" decoding="async">
+<span class="pin below right" style="left:72.6%;top:18.2%;width:22.9%;height:7.2%"><b>Add your phone</b></span></a>
+<figcaption><span class="src real">Real</span>CCDB, logged in. Details redacted.</figcaption></figure>
+            </div>
+          </details>
+          <nav aria-label="Step 2 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#setup-step-1"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#setup-step-3">Next · Upload a key <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="setup-step-3-title" class="lesson-page" id="setup-step-3" tabindex="-1">
+          <p class="lesson-progress">Step 3 of 4</p>
+          <h3 id="setup-step-3-title">Upload the public half of your SSH key</h3>
+          <p class="lesson-instruction">Create a key only if you need one. Already have <code>ccdb</code>? Run <code>cat ~/.ssh/ccdb.pub</code> instead.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">Laptop terminal · macOS or Linux</p>
+            <div class="cmd" data-copy="">ssh-keygen -t ed25519 -f ~/.ssh/ccdb &amp;&amp; cat ~/.ssh/ccdb.pub</div>
+          </div>
+          <p>Paste the public key into <strong>My Account → SSH Keys</strong>. Allow 10–30 minutes for it to reach Fir.</p>
+          <dl class="journey-keys">
+            <div><dt><span class="journey-file" aria-hidden="true"></span>On your laptop</dt><dd><code>~/.ssh/ccdb</code><small>Private key · keep local</small></dd></div>
+            <div><dt><span class="journey-file" aria-hidden="true"></span>For CCDB</dt><dd><code>~/.ssh/ccdb.pub</code><small>Public key · copy its contents</small></dd></div>
+          </dl>
+          <details class="lesson-evidence">
+            <summary>See where to paste the public key</summary>
+            <div class="lesson-disclosure">
+              <figure><a class="cap" href="assets/img/ccdb-ssh-key.png"><img alt="CCDB Manage SSH Keys page: a warning not to paste the private key, and a text box for the public key." height="600" src="assets/img/ccdb-ssh-key.png" width="800" loading="lazy" decoding="async">
+<span class="pin" style="left:36%;top:50.2%;width:59.6%;height:24%"><b>Paste ccdb.pub, never the private key</b></span></a>
+<figcaption><span class="src real">Real</span>CCDB, logged in. Details redacted.</figcaption></figure>
+            </div>
+          </details>
+          <nav aria-label="Step 3 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#setup-step-2"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#setup-step-4">Next · SSH config <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="setup-step-4-title" class="lesson-page" id="setup-step-4" tabindex="-1">
+          <p class="lesson-progress">Step 4 of 4</p>
+          <h3 id="setup-step-4-title">Save the Fir connection</h3>
+          <p class="lesson-instruction">On your laptop, add this block to <code>~/.ssh/config</code> and replace <code>&lt;user&gt;</code> with your Alliance username.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">Laptop SSH config · macOS or Linux</p>
+            <figure><div class="cmd lesson-config" data-copy="" data-text="Host fir.alliancecan.ca
+    User &lt;user&gt;
+    IdentityFile ~/.ssh/ccdb
+    IdentitiesOnly yes
+    AddKeysToAgent yes
+    ServerAliveInterval 60
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    ControlPersist 8h">Host fir.alliancecan.ca
+    User &lt;user&gt;
+    IdentityFile ~/.ssh/ccdb
+    IdentitiesOnly yes
+    AddKeysToAgent yes
+    ServerAliveInterval 60
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    ControlPersist 8h</div>
+<figcaption>From the lab’s <code>onboard</code> skill.</figcaption></figure>
+          </div>
+          <p>A live SSH master can be reused for up to eight idle hours. This is not a guaranteed session length: network loss or server policy can end it earlier. Keep <code>~/.ssh</code> private to your local account (mode <code>700</code>). A fresh connection still requires authentication and Duo. <a href="https://github.com/medfm-flare/DRA-skills/blob/main/shared/skills/connect/references/windows.md">Windows setup</a>.</p>
+          <details class="lesson-evidence" id="ssh-reuse">
+            <summary>Check and reuse an authenticated Fir connection</summary>
+            <div class="lesson-disclosure">
+              <p>Run these commands on your laptop. <code>ssh -G fir.alliancecan.ca</code> shows the resolved config without connecting. The first command below opens a background master only when one is not already running. Complete Duo in your own login flow if prompted.</p>
+              <div class="cmd" data-copy>h=fir.alliancecan.ca
+ssh -O check "$h" 2&gt;/dev/null || ssh -fN "$h"
+ssh -O check "$h"
+ssh "$h" 'squeue -u "$USER"'</div>
+              <p>After a network change, check the master and run the read-only queue command again. To close the shared connection, run <code>ssh -O exit "$h"</code> only when all attached terminals and transfers are done. This is SSH connection sharing, not a Slurm allocation or a way to skip authentication on a new connection.</p>
+              <p><a href="https://man.openbsd.org/ssh_config#ControlMaster">OpenSSH connection sharing</a> · <a href="https://man.openbsd.org/ssh">OpenSSH command reference</a></p>
+            </div>
+          </details>
+          <nav aria-label="Step 4 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#setup-step-3"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#demo">Start your first GPU job <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="guide-section lesson" data-walkthrough>
+    <div class="head lesson-heading"><div><h2>Run your first batch job</h2><p>Replay a real 10 GB Fir job, one command at a time. To run it yourself, <a href="#setup">set up access</a> first.</p></div></div>
+    <details class="lesson-prereq"><summary>Check access before you start</summary><div class="lesson-disclosure"><aside aria-label="Fir access checklist" class="ready" id="ready-fir">
+
+<div class="meter"><i></i></div><span class="count">0 of 4 ready</span>
+<label><input type="checkbox"/><span>CCDB account active</span></label>
+<label><input type="checkbox"/><span>Duo on your phone</span></label>
+<label><input type="checkbox"/><span>Key uploaded 30+ min ago</span></label>
+<label><input type="checkbox"/><span>Fir block in <code>~/.ssh/config</code></span></label>
+<p class="note"><a href="#setup">Set up your Alliance account, Duo and SSH key</a>. For Windows, see the <a href="https://github.com/medfm-flare/DRA-skills/blob/main/shared/skills/connect/references/windows.md">lab’s SSH instructions</a>.</p>
+</aside></div></details>
+    <div class="lesson-shell">
+      <nav class="lesson-outline" aria-label="Fir job steps">
+        <ol>
+          <li><a href="#step-1"><span class="lesson-number" aria-hidden="true">1</span><span>Log in</span></a></li>
+          <li><a href="#step-2"><span class="lesson-number" aria-hidden="true">2</span><span>Find account</span></a></li>
+          <li><a href="#step-3"><span class="lesson-number" aria-hidden="true">3</span><span>Check GPUs</span></a></li>
+          <li><a href="#step-4"><span class="lesson-number" aria-hidden="true">4</span><span>Transfer files</span></a></li>
+          <li><a href="#step-5"><span class="lesson-number" aria-hidden="true">5</span><span>Submit</span></a></li>
+          <li><a href="#step-6"><span class="lesson-number" aria-hidden="true">6</span><span>Watch queue</span></a></li>
+          <li><a href="#step-7"><span class="lesson-number" aria-hidden="true">7</span><span>Read results</span></a></li>
+        </ol>
+      </nav>
+      <div class="lesson-pages">
+        <article aria-labelledby="step-1-title" class="lesson-page" id="step-1" tabindex="-1">
+          <div class="run-desk">
+          <div class="run-work">
+          <p class="lesson-progress">Step 1 of 7</p>
+          <h3 id="step-1-title">Open a shell on Fir</h3>
+          <p class="lesson-instruction">Approve Duo on your phone. Keep this Fir shell open.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">Run on your laptop</p>
+            <div class="cmd" data-copy="">ssh fir.alliancecan.ca</div>
+          </div>
+          </div>
+          <div class="run-stage">
+            <div class="run-ticket"><span class="run-job">hello-gpu</span><span class="run-tracking" data-tracking></span></div>
+            <figure class="run-scene scene-connection" data-phase="before" aria-label="SSH session from your laptop to Fir">
+            <div class="run-view" data-view="before">
+              <div class="run-tableau">
+                <div class="shell-wire" aria-hidden="true"><i></i></div>
+                <img class="scene-object shell-laptop" src="assets/img/journey-laptop.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <img class="scene-object shell-node" src="assets/img/journey-login.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <span class="scene-label shell-local">Laptop</span><span class="scene-label shell-remote">Fir login</span>
+                <span class="scene-chip shell-chip">Local shell</span>
+              </div>
+              <p class="run-caption"><span class="vh">Before. </span>The shell is local. Connect from your laptop.</p>
+            </div>
+            <div class="run-view" data-view="after">
+              <div class="run-tableau">
+                <div class="shell-wire" aria-hidden="true"><i></i></div>
+                <img class="scene-object shell-laptop" src="assets/img/journey-laptop.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <img class="scene-object shell-node" src="assets/img/journey-login.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <span class="scene-label shell-local">Laptop</span><span class="scene-label shell-remote">Fir login</span>
+                <span class="scene-chip shell-chip">SSH + Duo</span>
+              </div>
+              <p class="run-caption"><span class="vh">After. </span>Duo approved. Your terminal now controls a Fir login shell.</p>
+            </div>
+          </figure>
+            <div class="run-controls" hidden>
+              <button type="button" class="run-action">Replay the login <span aria-hidden="true">→</span></button>
+              <span class="run-message vh" role="status"></span>
+            </div>
+          </div>
+          </div>
+          <details class="run-notes"><summary>Login transcript & notes</summary>
+          <div class="run-notes-body">
+          <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><rect height="9" rx="2" width="14" x="5" y="11"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span><b>Duo stays on your phone.</b> Never paste a Duo code, passphrase or private key into chat.</span></p>
+          <details class="lesson-evidence">
+            <summary>See a real Duo login</summary>
+            <div class="lesson-disclosure">
+              <figure><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>laptop → fir: the Duo prompt</span></div>
+<pre>(&lt;user&gt;@login3.fir.alliancecan.ca) Duo two-factor login for &lt;user&gt;
+
+Enter a passcode or select one of the following options:
+
+1. Duo Push to &lt;phone&gt; (&lt;os&gt;)
+
+Passcode or option (1-1): <mark>1</mark>
+<mark class="ok">Success. Logging you in...</mark></pre></div>
+<figcaption><span class="src real">Real</span>A captured Fir login. This prompt offered option 1 for Duo Push. The username and phone are anonymized.</figcaption></figure>
+            </div>
+          </details>
+          </div></details>
+          <nav aria-label="Step 1 navigation" class="lesson-pager">
+            <a class="lesson-next" href="#step-2">Next · Find account <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="step-2-title" class="lesson-page" id="step-2" tabindex="-1">
+          <div class="run-desk">
+          <div class="run-work">
+          <p class="lesson-progress">Step 2 of 7</p>
+          <h3 id="step-2-title">Find your project’s GPU account</h3>
+          <p class="lesson-instruction">Match <a href="#accounts">your CCDB project</a> to a GPU account in this list. Save the exact name for submission.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">On the Fir login node</p>
+            <div class="cmd" data-copy>sshare -U</div>
+          </div>
+          </div>
+          <div class="run-stage">
+            <div class="run-ticket"><span class="run-job">hello-gpu</span><span class="run-tracking" data-tracking></span></div>
+            <figure class="run-scene scene-skills" data-phase="before" aria-label="Selecting the project GPU account for hello-gpu">
+            <div class="run-view" data-view="before">
+              <div class="run-tableau">
+                <img class="scene-object skills-machine" src="assets/img/journey-login.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <div class="skill-links"><span>CCDB project</span><span>Slurm account</span></div>
+                <div class="skill-socket"><span>Project account</span><code>To identify</code></div>
+              </div>
+              <p class="run-caption"><span class="vh">Before. </span>The script needs the GPU account assigned to this project.</p>
+            </div>
+            <div class="run-view" data-view="after">
+              <div class="run-tableau">
+                <img class="scene-object skills-machine" src="assets/img/journey-login.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <div class="skill-links"><span>hello-gpu</span><span>GPU account</span></div>
+                <div class="skill-socket"><span>Charged to</span><code>def-&lt;pi&gt;_gpu</code></div>
+              </div>
+              <p class="run-caption"><span class="vh">After. </span>The November 13 Fir job used <code>def-&lt;pi&gt;_gpu</code>. Its group name is anonymized.</p>
+            </div>
+          </figure>
+            <div class="run-controls" hidden>
+              <button type="button" class="run-action">Show the recorded account <span aria-hidden="true">→</span></button>
+              <span class="run-message vh" role="status"></span>
+            </div>
+          </div>
+          </div>
+          <details class="run-notes"><summary>How to identify the right account</summary>
+            <div class="run-notes-body"><p>The Fir capture lists a CPU account and two GPU accounts. The queued <code>hello-gpu</code> job used <code>def-&lt;pi&gt;_gpu</code>. <code>sshare</code> shows associations and usage. Your project assignment determines which account you should charge.</p>
+            <p><a href="#accounts">See the CCDB and Slurm records</a>. If the active project and GPU association do not match, ask your PI before submitting.</p></div>
+          </details>
+          <nav aria-label="Step 2 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#step-1"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#step-3">Next · Check GPUs <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="step-3-title" class="lesson-page" id="step-3" tabindex="-1">
+          <div class="run-desk">
+          <div class="run-work">
+          <p class="lesson-progress">Step 3 of 7</p>
+          <h3 id="step-3-title">Check the GPU queue on Fir</h3>
+          <p class="lesson-instruction">Read the idle GPU count. You can still submit when it is zero.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">On the Fir login node</p>
+            <div class="cmd" data-copy>partition-stats</div>
+          </div>
+          </div>
+          <div class="run-stage">
+            <div class="run-ticket"><span class="run-job">hello-gpu</span><span class="run-tracking" data-tracking></span></div>
+            <figure class="run-scene scene-cluster" data-phase="before" aria-label="A snapshot of idle GPU nodes by maximum walltime">
+            <div class="run-view" data-view="before">
+              <div class="run-tableau">
+                <div class="scene-monitor">
+                <div class="monitor-heading"><strong>Idle GPU nodes</strong><span>Awaiting query</span></div>
+                <dl class="monitor-cells"><div><dt>3 h</dt><dd>—</dd></div><div><dt>12 h</dt><dd>—</dd></div><div><dt>24 h</dt><dd>—</dd></div><div><dt>72 h</dt><dd>—</dd></div><div><dt>168 h</dt><dd>—</dd></div></dl>
+                </div><i class="monitor-foot" aria-hidden="true"></i>
+              </div>
+              <p class="run-caption"><span class="vh">Before. </span>GPU availability has not been checked in this session.</p>
+            </div>
+            <div class="run-view" data-view="after">
+              <div class="run-tableau">
+                <div class="scene-monitor">
+                <div class="monitor-heading"><strong>Idle GPU nodes</strong><span>Nov 13 snapshot</span></div>
+                <dl class="monitor-cells"><div><dt>3 h</dt><dd>0</dd></div><div><dt>12 h</dt><dd>0</dd></div><div><dt>24 h</dt><dd>0</dd></div><div><dt>72 h</dt><dd>0</dd></div><div><dt>168 h</dt><dd>0</dd></div></dl>
+                </div><i class="monitor-foot" aria-hidden="true"></i>
+              </div>
+              <p class="run-caption"><span class="vh">After. </span>All five walltime windows showed zero idle GPU nodes in this snapshot.</p>
+            </div>
+          </figure>
+            <div class="run-controls" hidden>
+              <button type="button" class="run-action">Read the queue <span aria-hidden="true">→</span></button>
+              <span class="run-message vh" role="status"></span>
+            </div>
+          </div>
+          </div>
+          <details class="run-notes"><summary>Recorded GPU availability</summary>
+          <div class="run-notes-body">
+          <details class="lesson-alternate"><summary>Use Claude Code instead</summary><div class="lesson-action">
+            <p class="lesson-command-label">Ask Claude on your laptop</p>
+            <div class="prompt" data-copy="">Check the GPU queue on Fir and list my eligible GPU accounts. I plan to request one H100 1g.10gb slice.</div>
+          </div></details>
+          <details class="lesson-evidence">
+            <summary>Read the November 13 cluster snapshot</summary>
+            <div class="lesson-disclosure">
+              <div class="lesson-action"><p class="lesson-command-label">On the Fir login node</p><div class="cmd" data-copy>partition-stats</div></div>
+              <figure><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>fir: partition-stats</span></div>
+<pre>Node type |                     Max walltime
+          |     3 hr   |   12 hr   |   24 hr   |   72 hr   |   168 hr  |
+----------|-------------------------------------------------------------
+       Number of Queued Jobs by partition Type (by node:by core)
+GPU       |   102:783  |   30:290  |   31:474  |   16:164  |   28:46   |
+        Number of Idle nodes by partition Type (by node:by core)
+<mark class="warn">GPU       |     0:0    |    0:0    |    0:0    |    0:0    |    0:0    |</mark>
+       Total Number of nodes by partition Type (by node:by core)
+GPU       |   100:90   |  100:90   |   90:90   |   60:60   |   30:30   |</pre></div>
+<figcaption><span class="src real">Real</span>Fir’s GPU rows on November 13, 2026. Every displayed wall-time column showed zero idle GPU nodes. Step 6 has the queue entry for the individual job.</figcaption></figure>
+            </div>
+          </details>
+          </div></details>
+          <nav aria-label="Step 3 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#step-2"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#step-4">Next · Transfer files <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="step-4-title" class="lesson-page" id="step-4" tabindex="-1">
+          <div class="run-desk">
+          <div class="run-work">
+          <p class="lesson-progress">Step 4 of 7</p>
+          <h3 id="step-4-title">Transfer the two job files</h3>
+          <p class="lesson-instruction">Keep your Fir shell open. In a second laptop terminal, transfer the two files for the two-minute GPU test.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">On your laptop · download both files into one folder</p>
+            <div class="run-files"><a href="assets/examples/gpu_hello.py" download>gpu_hello.py ↓</a><a href="assets/examples/hello_gpu.sh" download>hello_gpu.sh ↓</a></div>
+            <div class="run-transfer"><p class="lesson-command-label">In your laptop terminal · from the downloads folder</p>
+            <div class="cmd" data-copy>tar -cf - gpu_hello.py hello_gpu.sh | ssh fir.alliancecan.ca 'mkdir -p "$SCRATCH/hello-gpu" &amp;&amp; cd "$SCRATCH/hello-gpu" &amp;&amp; tar --keep-old-files -xf -'</div><p>The transfer preserves existing files. If a filename already exists, compare the copy on Fir before continuing. Moving a dataset rather than two scripts? <a href="#globus">Transfer it with Globus</a>. For data that is already on Fir, <a href="#share-data">share the folder</a> rather than copying it.</p></div>
+          </div>
+          </div>
+          <div class="run-stage">
+            <div class="run-ticket"><span class="run-job">hello-gpu</span><span class="run-tracking" data-tracking></span></div>
+            <figure class="run-scene scene-files" data-phase="before" aria-label="The two job files on Fir scratch">
+            <div class="run-view" data-view="before">
+              <div class="run-tableau">
+                <img class="scene-object files-drawer" src="assets/img/fir-files.webp" width="640" height="430" alt="" loading="lazy" decoding="async">
+                <div class="file-guide"><span>Python test</span><span>Slurm script</span></div><code class="files-path">$SCRATCH/hello-gpu</code>
+              </div>
+              <p class="run-caption"><span class="vh">Before. </span>Scratch is the destination for the Python test and batch script.</p>
+            </div>
+            <div class="run-view" data-view="after">
+              <div class="run-tableau">
+                <img class="scene-object files-drawer" src="assets/img/fir-files.webp" width="640" height="430" alt="" loading="lazy" decoding="async">
+                <div class="file-sheet file-python"><code>gpu_hello.py</code></div><div class="file-sheet file-slurm"><code>hello_gpu.sh</code></div><code class="files-path">$SCRATCH/hello-gpu</code>
+              </div>
+              <p class="run-caption"><span class="vh">After. </span>Two files are ready. The script requests one 10 GB slice with a ten-minute limit.</p>
+            </div>
+          </figure>
+            <div class="run-controls" hidden>
+              <button type="button" class="run-action">Show the files on Fir <span aria-hidden="true">→</span></button>
+              <span class="run-message vh" role="status"></span>
+            </div>
+          </div>
+          </div>
+          <details class="run-notes"><summary>Scripts & alternatives</summary>
+          <div class="run-notes-body">
+          <details class="lesson-alternate"><summary>Write the files with Claude instead</summary><div class="lesson-action">
+            <p class="lesson-command-label">Ask Claude on your laptop</p>
+            <div class="prompt" data-copy="">On Fir, create $SCRATCH/hello-gpu/gpu_hello.py to multiply 8192×8192 matrices for 120 seconds and log the GPU name, visible memory, count and peak CUDA memory. Beside it, write hello_gpu.sh for my GPU account, one H100 1g.10gb slice, one CPU, 8 GB host RAM and ten minutes. Save output to logs/%x_%j.out. Stop before submitting.</div>
+          </div></details>
+          <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l8-8M16 7l3 3"></path></svg><span><b>No tokens in Git.</b> HF and W&amp;B tokens go in a gitignored <code>.env</code> on the cluster.</span></p>
+          <details class="lesson-evidence">
+            <summary>Open the 10 GB script submitted to Fir</summary>
+            <div class="lesson-disclosure">
+              <figure id="hello-gpu-archive"><div class="lesson-action"><p class="lesson-command-label">Save on Fir as hello_gpu.sh</p>
+<pre class="cmd" data-copy>#!/bin/bash
+#SBATCH --job-name=hello-gpu
+#SBATCH --account=def-&lt;pi&gt;_gpu
+#SBATCH --gpus-per-node=nvidia_h100_80gb_hbm3_1g.10gb:1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --time=00:10:00
+#SBATCH --output=logs/%x_%j.out
+
+module load python/3.11
+virtualenv --no-download "$SLURM_TMPDIR/env"
+source "$SLURM_TMPDIR/env/bin/activate"
+pip install --no-index --quiet torch
+
+nvidia-smi --query-gpu=name,memory.total --format=csv
+python gpu_hello.py</pre></div>
+<figcaption><span class="src real">Real</span>The November 13 job used this script. Replace the anonymized account with your project’s GPU allocation.</figcaption></figure>
+            </div>
+          </details>
+          <details class="lesson-alternate">
+            <summary>Write the Python test yourself</summary>
+            <div class="lesson-disclosure">
+              <p>Create <code>$SCRATCH/hello-gpu</code> on Fir and save both files there. This example implements the same test. Your multiplication count and memory peak can vary.</p>
+              <div class="lesson-action"><p class="lesson-command-label">Save on Fir as gpu_hello.py</p>
+<pre class="cmd" data-copy>import time
+import torch
+
+gpu = torch.cuda.get_device_properties(0)
+print(f"GPU: {gpu.name}")
+print(f"GPU memory visible: {gpu.total_memory / 2**30:.1f} GiB")
+
+a = torch.randn(8192, 8192, device="cuda")
+b = torch.randn_like(a)
+torch.cuda.synchronize()
+start = time.monotonic()
+count = 0
+while time.monotonic() - start &lt; 120:
+    result = a @ b
+    torch.cuda.synchronize()
+    count += 1
+
+print(f"{count} matmuls of 8192x8192 in {time.monotonic() - start:.0f} s")
+print(f"Peak GPU memory: {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")</pre></div>
+            </div>
+          </details>
+          <details class="lesson-alternate">
+            <summary>Use a 40 GB template for a larger workload</summary>
+            <div class="lesson-disclosure">
+              <figure id="hello-gpu-script"><div class="lesson-action"><p class="lesson-command-label">Optional 40 GB Slurm template</p>
+<pre class="cmd" data-copy><span class="dim">#!/bin/bash</span>
+<span class="p">#SBATCH</span> --job-name=hello-gpu
+<span class="p">#SBATCH</span> --account=def-&lt;pi&gt;_gpu
+<span class="p">#SBATCH</span> --nodes=1
+<span class="p">#SBATCH</span> <mark>--gpus-per-node=nvidia_h100_80gb_hbm3_3g.40gb:1</mark>
+<span class="p">#SBATCH</span> --cpus-per-task=1
+<span class="p">#SBATCH</span> --mem=8G
+<span class="p">#SBATCH</span> --time=00:10:00
+<span class="p">#SBATCH</span> --output=logs/%x_%j.out
+
+set -eu
+module load python/3.11
+: "${SLURM_TMPDIR:=/localscratch/$USER.$SLURM_JOB_ID.0}"
+virtualenv --no-download "$SLURM_TMPDIR/env"
+source "$SLURM_TMPDIR/env/bin/activate"
+pip install --no-index --quiet torch
+
+nvidia-smi --query-gpu=name,memory.total --format=csv
+python gpu_hello.py</pre></div>
+<figcaption>This separate template requests <code>3g.40gb</code>. Use it when your workload needs more GPU memory. Replace the allocation and program name as needed. <code>--mem=8G</code> controls host RAM.</figcaption></figure>
+            </div>
+          </details>
+          </div></details>
+          <nav aria-label="Step 4 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#step-3"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#step-5">Next · Submit <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="step-5-title" class="lesson-page" id="step-5" tabindex="-1">
+          <div class="run-desk">
+          <div class="run-work">
+          <p class="lesson-progress">Step 5 of 7</p>
+          <h3 id="step-5-title">Submit once and keep the job ID</h3>
+          <p class="lesson-instruction">Return to your Fir shell. Submit with the account from step 2 and save the job ID.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">On the Fir login node</p>
+            <div class="cmd" data-copy>cd "$SCRATCH/hello-gpu" &amp;&amp; mkdir -p logs &amp;&amp;
+read -rp "GPU account from step 2: " account &amp;&amp;
+sbatch --account="$account" hello_gpu.sh</div>
+          </div>
+          </div>
+          <div class="run-stage">
+            <div class="run-ticket"><span class="run-job">hello-gpu</span><span class="run-tracking" data-tracking></span></div>
+            <figure class="run-scene scene-submission" data-phase="before" aria-label="Slurm issues a tracking number">
+            <div class="run-view" data-view="before">
+              <div class="run-tableau">
+                <img class="scene-object submission-press" src="assets/img/journey-logs.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <div class="submission-ticket"><span>Batch script</span>
+                <strong>hello_gpu.sh</strong><small>Ready for sbatch</small></div>
+              </div>
+              <p class="run-caption"><span class="vh">Before. </span>The script is ready for submission. It has no job ID yet.</p>
+            </div>
+            <div class="run-view" data-view="after">
+              <div class="run-tableau">
+                <img class="scene-object submission-press" src="assets/img/journey-logs.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <div class="submission-ticket"><span>Slurm receipt</span>
+                <strong>&lt;job-B&gt;</strong><small>Job ID · anonymized</small></div>
+              </div>
+              <p class="run-caption"><span class="vh">After. </span>Slurm returned <code>&lt;job-B&gt;</code>. That same ID now identifies the queue entry and output log.</p>
+            </div>
+          </figure>
+            <div class="run-controls" hidden>
+              <button type="button" class="run-action">Submit the example <span aria-hidden="true">→</span></button>
+              <span class="run-message vh" role="status"></span>
+            </div>
+          </div>
+          </div>
+          <details class="run-notes"><summary>Submission receipt & notes</summary>
+          <div class="run-notes-body">
+          <details class="lesson-alternate"><summary>Use Claude Code instead</summary><div class="lesson-action">
+            <p class="lesson-command-label">Ask Claude on your laptop</p>
+            <div class="prompt" data-copy="">On Fir, create the logs directory in $SCRATCH/hello-gpu. Submit hello_gpu.sh once as a tracked experiment and give me the job ID and log path.</div>
+          </div></details>
+          <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M6.5 6.5l11 11"></path></svg><span><b>Run GPU code on a compute node.</b> Use <code>sbatch</code> for a script or <code>salloc</code> for an interactive test.</span></p>
+          <details class="lesson-evidence">
+            <summary>See how Slurm identified the archived run</summary>
+            <div class="lesson-disclosure">
+              <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>fir: sbatch</span></div>
+<pre><span class="p">$</span> sbatch hello_cpu.sh
+<mark class="ok">Submitted batch job &lt;job-A&gt;</mark>
+<span class="p">$</span> sbatch hello_gpu.sh
+<mark class="ok">Submitted batch job &lt;job-B&gt;</mark></pre></div>
+<figcaption><span class="src real">Real</span>Fir, November 13. The second submission is the GPU job. Its ID appears as <code>&lt;job-B&gt;</code> throughout this archive. The recorded script specifies the account in its header. The downloadable version takes it at submission. The first submission was a separate CPU test.</figcaption></figure>
+            </div>
+          </details>
+          </div></details>
+          <nav aria-label="Step 5 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#step-4"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#step-6">Next · Watch queue <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="step-6-title" class="lesson-page" id="step-6" tabindex="-1">
+          <div class="run-desk">
+          <div class="run-work">
+          <p class="lesson-progress">Step 6 of 7</p>
+          <h3 id="step-6-title">Find your job in the queue</h3>
+          <p class="lesson-instruction">Find your job ID. Leave <code>PD (Priority)</code> queued. <code>R</code> means running. When the row disappears, continue to the log. <a href="#states">Other states</a>.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">On the Fir login node</p>
+            <div class="cmd" data-copy>squeue -u "$USER" -o "%.18i %.16j %.2t %M %R"</div>
+          </div>
+          </div>
+          <div class="run-stage">
+            <div class="run-ticket"><span class="run-job">hello-gpu</span><span class="run-tracking" data-tracking></span></div>
+            <figure class="run-scene scene-dispatch" data-phase="before" aria-label="From the recorded queue check to the later start">
+            <div class="run-view" data-view="before">
+              <div class="run-tableau">
+                <div class="dispatch-rail" aria-hidden="true"></div>
+                <img class="scene-object dispatch-queue" src="assets/img/journey-queue.webp" width="800" height="560" alt="" loading="lazy" decoding="async"><img class="scene-object dispatch-compute" src="assets/img/run-gpu-10.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <span class="dispatch-ticket">&lt;job-B&gt;</span>
+                <span class="scene-label dispatch-start">Queue</span><span class="scene-label dispatch-end">Compute node</span>
+                <span class="dispatch-time">PD · Priority</span>
+              </div>
+              <p class="run-caption"><span class="vh">Before. </span>At the recorded check, the GPU job was pending for priority.</p>
+            </div>
+            <div class="run-view" data-view="after">
+              <div class="run-tableau">
+                <div class="dispatch-rail" aria-hidden="true"></div>
+                <img class="scene-object dispatch-queue" src="assets/img/journey-queue.webp" width="800" height="560" alt="" loading="lazy" decoding="async"><img class="scene-object dispatch-compute" src="assets/img/run-gpu-10.webp" width="800" height="560" alt="" loading="lazy" decoding="async">
+                <span class="dispatch-ticket">&lt;job-B&gt;</span>
+                <span class="scene-label dispatch-start">Queue</span><span class="scene-label dispatch-end">Compute node</span>
+                <span class="dispatch-time">Two minutes later</span>
+              </div>
+              <p class="run-caption"><span class="vh">After. </span>The queue showed <code>&lt;job-B&gt;</code> pending for priority. The run notes record its start two minutes later.</p>
+            </div>
+          </figure>
+            <div class="run-controls" hidden>
+              <button type="button" class="run-action">Watch the job <span aria-hidden="true">→</span></button>
+              <span class="run-message vh" role="status"></span>
+            </div>
+          </div>
+          </div>
+          <details class="run-notes"><summary>Recorded queue entry</summary>
+          <div class="run-notes-body">
+          <details class="lesson-alternate"><summary>Use Claude Code instead</summary><div class="lesson-action">
+            <p class="lesson-command-label">Ask Claude on your laptop</p>
+            <div class="prompt" data-copy="">Find the hello-gpu job we just submitted on Fir. Show its job ID, state and pending reason if it is waiting.</div>
+          </div></details>
+          <details class="lesson-evidence">
+            <summary>See a job waiting for priority</summary>
+            <div class="lesson-disclosure">
+              <figure><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>fir: squeue, one minute later</span></div>
+<pre>  JOBID     USER      ACCOUNT           NAME  ST  TIME_LEFT NODES CPUS TRES_PER_N MIN_MEM NODELIST (REASON)
+&lt;job-A&gt;   &lt;user&gt; def-&lt;pi&gt;_cpu      hello-cpu   <mark class="ok">R</mark>       4:00     1    2        N/A      4G &lt;node&gt; (None)
+&lt;job-B&gt;   &lt;user&gt; def-&lt;pi&gt;_gpu      hello-gpu  <mark class="warn">PD</mark>      10:00     1    1 gres/gpu:n      8G  <mark class="warn">(Priority)</mark></pre></div>
+<figcaption><span class="src real">Real</span>One minute after submission, <code>&lt;job-B&gt;</code> was pending for priority. The running row belongs to the CPU test. The lab recorded the GPU job starting about three minutes after submission.</figcaption></figure>
+            </div>
+          </details>
+          </div></details>
+          <nav aria-label="Step 6 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#step-5"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#step-7">Next · Read results <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+        <article aria-labelledby="step-7-title" class="lesson-page" id="step-7" tabindex="-1">
+          <div class="run-desk">
+          <div class="run-work">
+          <p class="lesson-progress">Step 7 of 7</p>
+          <h3 id="step-7-title">Read the log and check the exit state</h3>
+          <p class="lesson-instruction">Enter the job ID and check for <code>COMPLETED</code> and <code>0:0</code>. <a href="#fixes">Diagnose a failed run</a> before retrying.</p>
+          <div class="lesson-action">
+            <p class="lesson-command-label">On the Fir login node</p>
+            <div class="cmd" data-copy>read -rp "Slurm job ID: " job_id &amp;&amp;
+sacct -X -j "$job_id" --format=JobID,State,ExitCode,Elapsed
+cat "$SCRATCH/hello-gpu/logs/hello-gpu_${job_id}.out"
+seff "$job_id"</div>
+          </div>
+          </div>
+          <div class="run-stage">
+            <div class="run-ticket"><span class="run-job">hello-gpu</span><span class="run-tracking" data-tracking></span></div>
+            <figure class="run-scene scene-report" data-phase="before" aria-label="Memory readings from a completed ten-gigabyte run">
+            <div class="run-view" data-view="before">
+              <div class="run-tableau">
+                <div class="report-tape report-gpu"><div class="report-source">Job log</div><span>CUDA peak</span><strong>—</strong><small>Not read yet</small></div><div class="report-tape report-ram"><div class="report-source">seff</div><span>Host RAM</span><strong>—</strong><small>Not read yet</small></div>
+              </div>
+              <p class="run-caption"><span class="vh">Before. </span>The archived 10 GB job finished. Its log and accounting are ready.</p>
+            </div>
+            <div class="run-view" data-view="after">
+              <div class="run-tableau">
+                <div class="report-tape report-gpu"><div class="report-source">Job log</div><span>CUDA peak</span><strong>1.03 <i>GiB</i></strong><small>9.8 GiB visible</small></div><div class="report-tape report-ram"><div class="report-source">seff</div><span>Host RAM</span><strong>1.63 <i>GB</i></strong><small>8.00 GB requested</small></div>
+              </div>
+              <p class="run-caption"><span class="vh">After. </span>The archived job finished with exit code 0. Its log reports a CUDA peak of <strong>1.03 GiB</strong>. For the same <code>&lt;job-B&gt;</code>, <code>seff</code> reports <strong>1.63 GB</strong> of host RAM.</p>
+            </div>
+          </figure>
+            <div class="run-controls" hidden>
+              <button type="button" class="run-action">Open the results <span aria-hidden="true">→</span></button>
+              <span class="run-message vh" role="status"></span>
+            </div>
+          </div>
+          </div>
+          <details class="run-notes"><summary>Job log & accounting report</summary>
+          <div class="run-notes-body">
+          <details class="lesson-alternate"><summary>Use Claude Code instead</summary><div class="lesson-action">
+            <p class="lesson-command-label">Ask Claude on your laptop</p>
+            <div class="prompt" data-copy="">Harvest our hello-gpu run on Fir. For the same job ID, show the matrix count and peak CUDA memory from its log, then the exit state, elapsed time and host RAM from seff.</div>
+          </div></details>
+          <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg><span><b>Keep the outputs you need.</b> Files idle on scratch for 60 days can be purged. Copy final results to project storage.</span></p>
+          <p class="tip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M6 9h12M6 15h12"></path></svg><span><b>Compare runs on the same GPU profile.</b> Record the slice, batch size and precision alongside each result.</span></p>
+          <details class="lesson-evidence">
+            <summary>Read the archived 10 GB run and accounting</summary>
+            <div class="lesson-disclosure">
+              <figure><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>fir: logs/hello-gpu_&lt;job-B&gt;.out</span></div>
+<pre><span class="dim">[ ... virtualenv and pip lines cut ... ]</span>
+name, memory.total [MiB]
+NVIDIA H100 80GB HBM3, 81559 MiB
+<mark class="ok">GPU: NVIDIA H100 80GB HBM3 MIG 1g.10gb</mark>
+GPU memory visible: 9.8 GiB
+599 matmuls of 8192x8192 in 120 s
+<mark>Peak GPU memory: 1.03 GiB</mark></pre></div>
+<figcaption><span class="src real">Real</span>The November 13 log for <code>&lt;job-B&gt;</code>. The 81,559 MiB line describes the physical H100. PyTorch saw 9.8 GiB on its assigned slice and measured the CUDA peak.</figcaption></figure>
+              <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>fir: seff &lt;job-B&gt;</span></div>
+<pre>Job ID: &lt;job-B&gt;
+Cluster: fir
+User/Group: &lt;user&gt;/&lt;user&gt;
+State: <mark class="ok">COMPLETED (exit code 0)</mark>
+Cores: 1
+CPU Utilized: 00:02:27
+<mark class="ok">CPU Efficiency: 91.88% of 00:02:40 core-walltime</mark>
+Job Wall-clock time: 00:02:40
+Memory Utilized: 1.63 GB
+<mark class="warn">Memory Efficiency: 20.34% of 8.00 GB (8.00 GB/node)</mark></pre></div>
+<figcaption><span class="src real">Real</span><code>seff</code> for the same job. Total wall time was 2 minutes 40 seconds, including the 120-second GPU test. Job ID and username are anonymized.</figcaption></figure>
+              <div aria-label="Requested versus used for the GPU job: CPU 91.88 percent, memory 20.34 percent, GPU memory about 10.5 percent" class="eff" role="img">
+<div class="eff-row"><b>CPU</b><div class="eff-track"><i class="good" style="width:91.88%"></i></div><span>1 core asked · 91.88% used</span></div>
+<div class="eff-row"><b>Memory</b><div class="eff-track"><i style="width:20.34%"></i></div><span>8 GB asked · 1.63 GB used (20.34%)</span></div>
+<div class="eff-row"><b>GPU mem</b><div class="eff-track"><i style="width:10.5%"></i></div><span>9.8 GiB slice · 1.03 GiB peak (from the log)</span></div>
+<p class="next">The archived matmul peaked at <b>1.03 GiB</b>. <a href="#profile">Measure your training loop</a> before choosing its GPU.</p>
+</div>
+            </div>
+          </details>
+          <details class="lesson-evidence" id="run-verification">
+            <summary>November 20 verification on Fir and Rorqual</summary>
+            <div class="lesson-disclosure verification-record">
+              <p>The replay follows the November 13 Fir job. On November 20 we tested the downloadable files again with one 10 GB H100 slice, one CPU and 8 GB of host RAM.</p>
+              <h4>Fir accepted the request</h4>
+              <p>We reused an authenticated SSH session, checked GPU availability, transferred both files and verified their checksums. Slurm accepted the batch submission. The batch and interactive requests waited with <code>ReqNodeNotAvail</code> under a maintenance reservation. We withdrew both before they ran.</p>
+              <h4>Rorqual ran the two-minute test</h4>
+              <p>The same files ran on a 10 GB slice. We observed the job in the queue, then running, then read its log and final accounting.</p>
+              <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>Rorqual · GPU log</span></div>
+<pre>GPU: NVIDIA H100 80GB HBM3 MIG 1g.10gb
+Visible CUDA memory: 9.75 GiB
+591 matmuls of 8192x8192 in 120.1 s
+Peak GPU memory: 0.78 GiB</pre></div></figure>
+              <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>Rorqual · seff</span></div>
+<pre>State: COMPLETED (exit code 0)
+Job Wall-clock time: 00:02:42
+Memory Utilized: 1.01 GB
+Memory Efficiency: 12.64% of 8.00 GB (8.00 GB/node)</pre></div></figure>
+              <p>The Slurm batch-step record showed <code>gres/gpuutil=0</code> even though the GPU log recorded completed matrix multiplications. This run has no reliable per-slice busy-time measurement. <a href="#rule-gpu">How to measure GPU utilization</a>.</p>
+              <p>We also tested the <a href="#profile">interactive GPU workflow</a> in a separate 40 GB allocation on Rorqual.</p>
+            </div>
+          </details>
+          </div></details>
+          <nav aria-label="Step 7 navigation" class="lesson-pager">
+            <a class="lesson-prev" href="#step-6"><span aria-hidden="true">←</span> Previous</a>
+            <a class="lesson-next" href="#loop">Run your own experiment <span aria-hidden="true">→</span></a>
+          </nav>
+        </article>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="guide-section work-chapter" id="loop">
+<div class="head"><div><h2>Run your own batch experiment</h2><p>Start with a working training command, its configuration and input files. Carry the same config from a short profile to the final checkpoint.</p></div></div><nav aria-label="Jump to a batch task" class="work-plate work-batch-route"><a href="#batch-workspace"><img alt="" decoding="async" height="430" loading="lazy" src="assets/img/fir-files.webp" width="640"/><strong>Prepare</strong><span>Scratch checkout</span></a><a href="#batch-resources"><img alt="" decoding="async" height="430" loading="lazy" src="assets/img/fir-memory.webp" width="640"/><strong>Measure</strong><span>GPU + time</span></a><a href="#batch-script"><img alt="" decoding="async" height="430" loading="lazy" src="assets/img/fir-ticket.webp" width="640"/><strong>Write</strong><span>train.sbatch</span></a><a href="#batch-submit"><img alt="" decoding="async" height="560" loading="lazy" src="assets/img/journey-queue.webp" width="800"/><strong>Submit</strong><span>sbatch</span></a><a href="#batch-results"><img alt="" decoding="async" height="560" loading="lazy" src="assets/img/journey-logs.webp" width="800"/><strong>Collect</strong><span>Log + checkpoint</span></a></nav>
+<ol class="work-procedure">
+<li><details class="work-step" name="procedure-loop" open=""><summary><h3><span aria-hidden="true" class="work-step-number">01</span>Open your checkout on Fir scratch</h3></summary><div class="work-step-body" id="batch-workspace">
+
+<p>On the Fir login node, open the checkout under <code>$SCRATCH</code>. For a new checkout, clone the repository onto scratch first. Confirm the commit and local edits.</p>
+<div class="cmd" data-copy="">read -rp "Full path to your scratch checkout: " checkout
+cd -- "$checkout" &amp;&amp; git status --short --branch &amp;&amp; git rev-parse HEAD</div>
+<p>Check that the inputs and config are readable. Keep durable input copies on <a href="#storage">project storage</a> and confirm the <a href="#accounts">project GPU account</a>.</p>
+<a class="work-next-action" href="#batch-resources">Next · Measure the workload on a compute node <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-loop"><summary><h3><span aria-hidden="true" class="work-step-number">02</span>Measure the workload on a compute node</h3></summary><div class="work-step-body" id="batch-resources">
+
+<p><a href="#profile">Reserve a short interactive allocation</a>, activate the project environment and run representative training and validation batches. Release the slice and use these measurements to set the batch request.</p>
+
+<dl class="work-measures"><div><dt>Peak CUDA memory</dt><dd><a href="#sizing">GPU slice</a> with headroom</dd></div><div><dt>CPU use + host RAM</dt><dd>CPU cores and <code>--mem</code></dd></div><div><dt>Time per step</dt><dd>Walltime including validation and saves</dd></div></dl><a class="work-next-action" href="#batch-script">Next · Adapt the tested Fir batch script <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-loop"><summary><h3><span aria-hidden="true" class="work-step-number">03</span>Adapt the tested Fir batch script</h3></summary><div class="work-step-body" id="batch-script">
+
+<p>Copy the first-job script from Fir scratch, or <a download="" href="assets/examples/hello_gpu.sh">download it on your laptop</a> and transfer it to the checkout as <code>train.sbatch</code>.</p>
+<div class="cmd" data-copy="">cp -i "$SCRATCH/hello-gpu/hello_gpu.sh" train.sbatch</div>
+<p>In <code>train.sbatch</code>, set <code>--job-name=train</code> and keep <code>--output=logs/%x_%j.out</code>. Insert your measured GPU, CPU, RAM and time requests. Supply the project account at submission.</p>
+<p>Under the directives, enable <code>set -eu</code>. Replace the demo environment and <code>python gpu_hello.py</code> with your tested environment and training command. Rebuild any <code>$SLURM_TMPDIR</code> environment in this allocation, or use one on scratch. Write checkpoints under <code>runs/$SLURM_JOB_ID</code>.</p>
+<a class="work-next-action" href="#batch-submit">Next · Submit once and keep the job ID <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-loop"><summary><h3><span aria-hidden="true" class="work-step-number">04</span>Submit once and keep the job ID</h3></summary><div class="work-step-body" id="batch-submit">
+
+<p>On the login node, submit once from the checkout root. Record the returned ID with the commit, config and training command.</p>
+<div class="cmd" data-copy="">read -rp "Project GPU account: " account
+bash -n train.sbatch &amp;&amp; mkdir -p logs &amp;&amp; sbatch --account="$account" train.sbatch</div>
+<a class="work-next-action" href="#batch-results">Next · Check the run and keep its outputs <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-loop"><summary><h3><span aria-hidden="true" class="work-step-number">05</span>Check the run and keep its outputs</h3></summary><div class="work-step-body" id="batch-results">
+
+<p>Use the saved ID. While running, open <code>logs/train_JOBID.out</code> in the checkout. After the job leaves the queue, <a href="#states">check its terminal state and exit code</a>.</p>
+<div class="cmd" data-copy="">read -rp "Slurm job ID: " job_id
+squeue -j "$job_id"
+sacct -X -j "$job_id" --format=JobID,State,ExitCode,Elapsed</div>
+<p>Verify the checkpoint and metrics. Save their paths, CUDA peak, host RAM and elapsed time. Copy durable outputs to <a href="#storage">project storage</a>. <a href="#rule-sizing">Review the next request</a> before <a href="#parallel">comparing configurations</a>.</p>
+</div></details></li>
+</ol>
+<details class="ref-disclosure">
+<summary>Explore the workflow with Claude</summary>
+<div class="ref-disclosure-body">
+<div class="loop">
+<svg aria-label="Experiment workflow loop" class="ring" role="group" viewbox="0 0 520 520">
+<defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 0L10 5L0 10z" fill="var(--muted)"></path></marker>
+<marker id="ahr" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 0L10 5L0 10z" fill="var(--bad)"></path></marker></defs>
+<path class="arc" d="M315.6 88.8A180 180 0 0 1 380.4 126.2" marker-end="url(#ah)"></path>
+<path class="arc" d="M436.1 222.6A180 180 0 0 1 436.1 297.4" marker-end="url(#ah)"></path>
+<path class="arc" d="M380.4 393.8A180 180 0 0 1 315.6 431.2" marker-end="url(#ah)"></path>
+<path class="arc" d="M204.4 431.2A180 180 0 0 1 139.6 393.8" marker-end="url(#ah)"></path>
+<path class="arc" d="M83.9 297.4A180 180 0 0 1 83.9 222.6" marker-end="url(#ah)"></path>
+<path class="arc" d="M139.6 126.2A180 180 0 0 1 204.4 88.8" marker-end="url(#ah)"></path>
+<path class="side" d="M260 392V362"></path>
+<path class="side" d="M282 314L374 199" marker-end="url(#ahr)"></path>
+<text class="why" x="326" y="290">fix, retest</text>
+<text class="mid1" text-anchor="middle" x="260" y="236">metadata.yaml</text>
+<text class="mid2" text-anchor="middle" x="260" y="258">one record per run</text>
+<g class="stage" data-i="0" role="button" tabindex="0"><circle cx="260" cy="80" r="48"></circle><text class="n" text-anchor="middle" x="260" y="68">1</text><text class="lbl" text-anchor="middle" x="260" y="90">Develop</text></g>
+<g class="stage" data-i="1" role="button" tabindex="0"><circle cx="415.9" cy="170" r="48"></circle><text class="n" text-anchor="middle" x="415.9" y="152">2</text><text class="lbl" text-anchor="middle" x="415.9" y="172">Smoke</text><text class="lbl" text-anchor="middle" x="415.9" y="190">test</text></g>
+<g class="stage" data-i="2" role="button" tabindex="0"><circle cx="415.9" cy="350" r="48"></circle><text class="n" text-anchor="middle" x="415.9" y="338">3</text><text class="lbl" text-anchor="middle" x="415.9" y="360">Submit</text></g>
+<g class="stage" data-i="3" role="button" tabindex="0"><circle cx="260" cy="440" r="48"></circle><text class="n" text-anchor="middle" x="260" y="428">4</text><text class="lbl" text-anchor="middle" x="260" y="450">Monitor</text></g>
+<g class="stage" data-i="5" role="button" tabindex="0"><circle cx="104.1" cy="350" r="48"></circle><text class="n" text-anchor="middle" x="104.1" y="338">5</text><text class="lbl" text-anchor="middle" x="104.1" y="360">Harvest</text></g>
+<g class="stage" data-i="6" role="button" tabindex="0"><circle cx="104.1" cy="170" r="48"></circle><text class="n" text-anchor="middle" x="104.1" y="152">6</text><text class="lbl" text-anchor="middle" x="104.1" y="172">Size next</text><text class="lbl" text-anchor="middle" x="104.1" y="190">run</text></g>
+<g class="stage dbg" data-i="4" role="button" tabindex="0"><circle cx="260" cy="330" r="32"></circle><text class="lbl" style="font-size:13px" text-anchor="middle" x="260" y="335">Debug</text></g>
+</svg>
+<div aria-live="polite" class="detail" id="detail">
+<div class="stg on" data-i="0"><h3>Develop</h3><p>Keep the tested entry point and config in your Git checkout on Fir scratch.</p><span class="skill">ccdb-clusters</span><div class="prompt" data-copy="">Set up a venv for this repo on Fir using the Alliance wheels.</div><div class="cmd" data-copy="">git status --short --branch</div></div>
+<div class="stg" data-i="1"><h3>Smoke test</h3><p><a href="#profile">Start an interactive job</a> and measure peak GPU memory and time per step on a representative batch.</p><span class="skill">slurm-job</span><div class="prompt" data-copy="">Help me run a short interactive profile on Fir. Use a representative training and validation batch and record peak GPU memory and time per step.</div></div>
+<div class="stg" data-i="2"><h3>Submit</h3><p>Record the code version, config and job ID. For independent configs with the same resource request, <a href="#parallel">submit a job array</a>.</p><span class="skill">submit-experiment</span><div class="prompt" data-copy="">Review my train.sbatch script against the config and resources I profiled.</div><div class="cmd" data-copy="">bash -n train.sbatch</div></div>
+<div class="stg" data-i="3"><h3>Monitor</h3><p>Check the job ID and reason in the queue. Use the accounting record once the job leaves the queue.</p><span class="skill">slurm-queue</span><div class="prompt" data-copy="">Show my running and pending jobs on Fir.</div><div class="cmd" data-copy="">squeue -u $USER</div></div>
+<div class="stg" data-i="4"><h3>Debug</h3><p>Read the accounting record and the log before changing anything. Exit 137 is not always out of memory.</p><span class="skill">slurm-debug</span><div class="prompt" data-copy="">My job &lt;jobid&gt; failed, what happened?</div><div class="cmd" data-copy="">read -rp "Slurm job ID: " job_id
+sacct -j "$job_id" --format=JobID,State,ExitCode,MaxRSS,Elapsed</div></div>
+<div class="stg" data-i="5"><h3>Harvest</h3><p>Collect finished runs, update each metadata.yaml, and rebuild the experiment index.</p><span class="skill">harvest</span><div class="prompt" data-copy="">Collect results from finished experiments and rebuild the docs index.</div><div class="cmd" data-copy="">sacct -u $USER -S today</div></div>
+<div class="stg" data-i="6"><h3>Size next run</h3><p>Use the CUDA peak from the training log to size the slice. Use <code>seff</code> to size host RAM and walltime.</p><span class="skill">slurm-seff-report</span><div class="prompt" data-copy="">Compare the CUDA peak in the job log and host RAM in seff with the resources I requested.</div><div class="cmd" data-copy="">read -rp "Slurm job ID: " job_id
+seff "$job_id"</div></div>
+</div>
+</div>
+</div>
+</details>
+</section>
+
+  <section class="guide-section work-chapter" id="profile">
+<div class="head"><div><h2>Run an interactive GPU job</h2><p>Start in a <a href="#step-1">Fir</a> or <a href="#rorqual">Rorqual</a> login shell with <a href="#accounts">your GPU account</a>. Train only after Slurm grants the allocation and you confirm the compute shell.</p></div></div><div class="work-plate work-profile-board">
+<nav aria-label="Interactive shell handoffs" class="work-shell-route">
+<a href="#interactive-request"><span>Login shell</span><code>salloc</code></a><a href="#interactive-shell"><span>Compute shell</span><code>python</code></a><a href="#release-interactive"><span>Back to login</span><code>exit</code></a>
+</nav>
+<figure class="work-proof"><figcaption>Rorqual PyTorch check · Nov 20</figcaption>
+<div class="work-gpu-object"><img alt="" decoding="async" height="645" loading="lazy" src="assets/img/resource-gpu-40.webp" width="1000"/></div>
+<div class="work-memory">
+<dl><div><dt>40 GB slice visible to PyTorch</dt><dd>39.500 <small>GiB</small></dd></div><div><dt>Peak reserved by this test</dt><dd>0.12695 <small>GiB</small></dd></div></dl></div>
+</figure></div>
+<ol aria-label="Interactive GPU procedure" class="work-procedure">
+<li><details class="work-step" name="procedure-profile" open=""><summary><h3><span aria-hidden="true" class="work-step-number">01</span>Request the allocation</h3></summary><div class="work-step-body" id="interactive-request"><p>On the login node, request one 40 GB slice, two CPU cores and 16 GB of host RAM for 30 minutes. Save the job ID and wait for the grant.</p>
+<div class="cmd" data-copy="">read -rp "GPU account: " account &amp;&amp;
+salloc --account="$account" --nodes=1 \
+  --gpus-per-node=nvidia_h100_80gb_hbm3_3g.40gb:1 \
+  --cpus-per-task=2 --mem=16G --time=00:30:00</div><a class="work-next-action" href="#interactive-shell">Next · Confirm the compute shell <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-profile"><summary><h3><span aria-hidden="true" class="work-step-number">02</span>Confirm the compute shell</h3></summary><div class="work-step-body" id="interactive-shell"><p>Check the host. If the command prints nothing, enter <code>srun --ntasks=1 --pty bash -i</code> in the allocation and check again.</p>
+<div class="cmd" data-copy="">scontrol show hostnames "$SLURM_JOB_NODELIST" |
+  grep -Fxq "$(hostname -s)" &amp;&amp; echo "On the allocated compute node"</div><a class="work-next-action" href="#interactive-env">Next · Activate your environment <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-profile"><summary><h3><span aria-hidden="true" class="work-step-number">03</span>Activate your environment</h3></summary><div class="work-step-body" id="interactive-env"><p>Open the scratch checkout and activate your tested environment. For plain PyTorch, build a temporary node-local environment using the offline wheels.</p>
+<div class="cmd" data-copy="">module load python/3.11 &amp;&amp;
+work=$(mktemp -d "$SLURM_TMPDIR/profile.XXXXXX") &amp;&amp;
+virtualenv --no-download "$work/env" &amp;&amp;
+source "$work/env/bin/activate" &amp;&amp;
+pip install --no-index torch</div>
+<details class="ref-disclosure interactive-test">
+<summary>Try the small PyTorch check from the Rorqual run</summary>
+<div class="ref-disclosure-body" id="interactive-test"><p>Run in the compute shell after activating PyTorch. This is the small forward and backward pass behind the Rorqual readings above.</p>
+<div class="cmd" data-copy="">python - &lt;&lt;'PY'
+import torch
+torch.cuda.reset_peak_memory_stats()
+x = torch.ones((2048, 2048), device="cuda", requires_grad=True)
+(x @ x).mean().backward()
+torch.cuda.synchronize()
+gpu = torch.cuda.get_device_properties(0)
+print(f"Visible: {gpu.total_memory / 2**30:.3f} GiB")
+print(f"Peak reserved: {torch.cuda.max_memory_reserved() / 2**30:.5f} GiB")
+PY</div>
+</div>
+</details>
+<a class="work-next-action" href="#model-profile">Next · Profile your model before a long run <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-profile"><summary><h3><span aria-hidden="true" class="work-step-number">04</span>Profile your model before a long run</h3></summary><div class="work-step-body" id="model-profile"><p>In the same Python process, reset the counter before your representative batches and read the peak afterwards. Include your largest input, usual precision, backward pass, optimizer step and validation. Only testing the shell? <a href="#release-interactive">Release it now</a>.</p>
+<div class="profile-code-pair"><p>Before the batches</p><div class="cmd" data-copy="">import torch
+torch.cuda.reset_peak_memory_stats()</div><p>After training and validation</p><div class="cmd" data-copy="">torch.cuda.synchronize()
+peak = torch.cuda.max_memory_reserved() / 2**30
+print(f"Peak PyTorch reservation: {peak:.2f} GiB")</div></div><a class="work-next-action" href="#interactive-size">Next · Choose the batch request <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-profile"><summary><h3><span aria-hidden="true" class="work-step-number">05</span>Choose the batch request</h3></summary><div class="work-step-body" id="interactive-size"><p>Record peak reserved memory and time per step. A 24 GiB peak suggests trying a 40 GB slice. Leave headroom for CUDA overhead and larger batches. Size host RAM separately and include validation and checkpoints in the time limit.</p><a class="work-next-action" href="#release-interactive">Next · Exit and confirm release <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-profile"><summary><h3><span aria-hidden="true" class="work-step-number">06</span>Exit and confirm release</h3></summary><div class="work-step-body" id="release-interactive"><p>Type <code>exit</code>. If you used a nested <code>srun</code> shell, exit both it and the allocation. On the login node, check the saved ID. The Rorqual test completed in 45 seconds with exit code <code>0:0</code>.</p>
+<div class="cmd" data-copy="">read -rp "Interactive job ID: " job_id &amp;&amp;
+sacct -X -j "$job_id" -o State,ExitCode,Elapsed</div></div></details></li>
+</ol>
+<div class="ref-task"><h3>Use your measurements for a batch run</h3><p><a href="#sizing">Compare H100 sizes and copy the directive</a>, then <a href="#batch-script">prepare your batch script</a> using the resources you measured.</p>
+</div>
+</section>
+
+  <section class="guide-section work-chapter" id="parallel">
+<div class="head"><div><h2>Compare three runs with a Slurm array</h2><p>Start with <a href="#loop">one successful trainer and batch script</a>. Each array index selects a config with the same resource request and writes to its own log and checkpoint directory.</p></div></div><figure aria-labelledby="array-title" class="array-board work-array">
+<figcaption><h3 id="array-title">Two slots for three tasks</h3><p><code>--array=0-2%2</code> allows two of the three configurations to run at once.</p></figcaption>
+<ol aria-label="Example Slurm array" class="array-tasks" start="0">
+<li data-state="running"><span class="array-status">Running</span><strong>baseline.yaml</strong><span>Task 0 · LR 0.001</span></li>
+<li data-state="running"><span class="array-status">Running</span><strong>lower_lr.yaml</strong><span>Task 1 · LR 0.0005</span></li>
+<li data-state="waiting"><span class="array-status">Waiting</span><strong>higher_lr.yaml</strong><span>Task 2 · LR 0.002</span></li>
+</ol>
+<div class="array-controls"><button hidden="" type="button">Finish one task <span aria-hidden="true">→</span></button><p aria-live="polite">Two tasks are running. Task 2 waits for a slot to open.</p></div>
+</figure>
+<ol class="work-procedure">
+<li><details class="work-step" name="procedure-parallel" open=""><summary><h3><span aria-hidden="true" class="work-step-number">01</span>Prepare three compatible configs</h3></summary><div class="work-step-body" id="array-configs">
+
+<p>In the Fir scratch checkout, put the three configs shown above in <code>configs/</code>. Change only the learning rate. This requires your own config-driven trainer.</p>
+<p>This example uses <code>python train.py --config FILE --output-dir DIR</code>. Substitute your tested command and flags.</p>
+<a class="work-next-action" href="#array-map">Next · Map each task to one config <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-parallel"><summary><h3><span aria-hidden="true" class="work-step-number">02</span>Map each task to one config</h3></summary><div class="work-step-body" id="array-map">
+
+<p>On the login node, run <code>cp -i train.sbatch compare.sh</code>. Keep the measured resource directives and environment setup. Replace the original training command and output path with this block.</p>
+<div class="cmd" data-copy="">set -eu
+variants=(baseline lower_lr higher_lr)
+variant=${variants[$SLURM_ARRAY_TASK_ID]}
+out="runs/${SLURM_ARRAY_JOB_ID}/$variant/checkpoints"
+mkdir -p "$out"
+python train.py --config "configs/$variant.yaml" --output-dir "$out"</div>
+<a class="work-next-action" href="#array-submit">Next · Submit all three tasks once <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-parallel"><summary><h3><span aria-hidden="true" class="work-step-number">03</span>Submit all three tasks once</h3></summary><div class="work-step-body" id="array-submit">
+
+<p>Submit from the same checkout with the <a href="#accounts">project GPU account</a>. Save the array job ID.</p>
+<div class="cmd" data-copy="">read -rp "Project GPU account: " account
+bash -n compare.sh &amp;&amp; mkdir -p logs &amp;&amp;
+  sbatch --account="$account" --array=0-2%2 \
+    --output=logs/%A_%a.out --error=logs/%A_%a.err compare.sh</div>
+<a class="work-next-action" href="#array-results">Next · Check each task’s result <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-parallel"><summary><h3><span aria-hidden="true" class="work-step-number">04</span>Check each task’s result</h3></summary><div class="work-step-body" id="array-results">
+
+<p>On the login node, match each index to its <a href="#states">state and exit code</a>, <code>logs/ARRAYID_INDEX.out</code>, <code>.err</code> and checkpoint directory.</p>
+<div class="cmd" data-copy="">read -rp "Array job ID: " job_id
+squeue -r -j "$job_id"
+sacct -X -j "$job_id" --format=JobID,State,ExitCode,Elapsed</div>
+<p>To retry only the lower-rate run, fix the cause and replace <code>--array=0-2%2</code> with <code>--array=1</code> when resubmitting. Record the new ID and <a href="#storage">save the outputs</a>. <a href="https://slurm.schedmd.com/job_array.html">Slurm array reference</a>.</p>
+</div></details></li>
+</ol>
+
+</section>
+
+  <section class="guide-section work-chapter" id="globus">
+<div class="head"><div><h2>Transfer files with Globus</h2><p>Use Globus when a dataset is too large for <code>scp</code> or <code>rsync</code>. You start the transfer in a browser. Globus then runs it between the two ends, retries after interruptions and checks every file.</p></div></div><nav aria-label="Jump to a Globus step" class="work-plate work-batch-route"><a href="#globus-signin"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-login.webp" width="800"/><strong>Sign in</strong><span>CCDB account</span></a><a href="#globus-fir"><img alt="" decoding="async" loading="lazy" height="430" src="assets/img/fir-files.webp" width="640"/><strong>Find Fir</strong><span>Collection + path</span></a><a href="#globus-laptop"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-laptop.webp" width="800"/><strong>Connect</strong><span>Your laptop</span></a><a href="#globus-transfer"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-queue.webp" width="800"/><strong>Transfer</strong><span>Start the task</span></a><a href="#globus-verify"><img alt="" decoding="async" loading="lazy" height="560" src="assets/img/journey-logs.webp" width="800"/><strong>Verify</strong><span>Activity + counts</span></a></nav>
+<ol class="work-procedure">
+<li><details class="work-step" name="procedure-globus" open=""><summary><h3><span aria-hidden="true" class="work-step-number">01</span>Sign in with your CCDB account</h3></summary><div class="work-step-body" id="globus-signin">
+<p>You need an active Alliance account. If you do not have one yet, <a href="#setup">set up access first</a>.</p>
+<ol>
+<li>Open <a href="https://globus.alliancecan.ca">globus.alliancecan.ca</a> in a browser.</li>
+<li>In the list of organizations, choose <strong>Digital Research Alliance of Canada</strong> and select <strong>Continue</strong>.</li>
+<li>Enter your CCDB username and password. Use the username, not your email address. Approve the multifactor prompt if one appears.</li>
+<li>The first time, Globus asks you to finish its account setup and to allow access. Select <strong>Continue</strong>, then <strong>Allow</strong>.</li>
+</ol>
+<p>You arrive at the <strong>File Manager</strong>. It shows the files on a collection. A collection is the name Globus uses for a storage location, such as Fir or your laptop.</p>
+<a class="work-next-action" href="#globus-fir">Next · Open your Fir folders <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">02</span>Open your Fir folders</h3></summary><div class="work-step-body" id="globus-fir">
+<ol>
+<li>In the File Manager, select the <strong>Collection</strong> field and type <code>alliancecan#fir-globus</code>. Select the collection with that name.</li>
+<li>If Globus asks you to authenticate or to consent for this collection, continue with the same CCDB account. Access to an Alliance collection typically lasts about a week before Globus asks again.</li>
+<li>Select the <strong>Path</strong> field and enter the folder you want to transfer to or from. Globus usually opens your home folder first.</li>
+</ol>
+<p>Enter full paths. Print your scratch and project paths on the Fir login node:</p>
+<div class="cmd" data-copy="">printf '%s\n' "$SCRATCH"
+readlink -f ~/projects/*</div>
+<p>Send working copies to scratch and data that the lab shares to project. On Rorqual the collection is <code>alliancecan#rorqual</code>.</p>
+<a class="work-next-action" href="#globus-laptop">Next · Connect your laptop <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">03</span>Connect your laptop</h3></summary><div class="work-step-body" id="globus-laptop">
+<p>Globus Connect Personal turns your computer into a collection that only you can use. Install it once on each computer. Skip this step for a transfer between two clusters.</p>
+<ol>
+<li>Download the installer from <a href="https://app.globus.org/file-manager/gcp">app.globus.org/file-manager/gcp</a>.</li>
+<li><strong>macOS:</strong> open the download, drag Globus Connect Personal to Applications and open it. <strong>Windows:</strong> run the installer and select <strong>Install</strong>. Without administrator rights, select <strong>Browse</strong> first and choose a folder you can write to.</li>
+<li>In the app, select <strong>Log In</strong>, sign in as in step 1 and grant the consents it asks for.</li>
+<li>Enter the collection details. Give the collection a name you will recognize in a search, for example <code>&lt;user&gt;-laptop</code>. Then exit the setup.</li>
+<li>Add the folder that holds your data. At first only your home folder is accessible. On macOS, select the Globus icon in the menu bar, then <strong>Preferences…</strong> and <strong>Access</strong>, and add the folder with <strong>+</strong>. On Windows, right-click the Globus icon in the system tray, select <strong>Options…</strong> and <strong>Access</strong>, and add the folder with <strong>+</strong>. A second drive on Windows appears in Globus as a path such as <code>/D/data</code>.</li>
+</ol>
+<p>On Linux, install and start it from a terminal. The setup asks you to sign in and to name the collection. It also works on a machine without a desktop.</p>
+<div class="cmd" data-copy="">wget https://downloads.globus.org/globus-connect-personal/linux/stable/globusconnectpersonal-latest.tgz
+tar xzf globusconnectpersonal-latest.tgz
+cd globusconnectpersonal-*/
+./globusconnectpersonal -setup
+./globusconnectpersonal -start &amp;
+./globusconnectpersonal -status</div>
+<p>On Linux, a folder outside your home needs one line in <code>~/.globusonline/lta/config-paths</code>, for example <code>/data/tiles,0,1</code>. Then stop the program with <code>./globusconnectpersonal -stop</code> and start it again.</p>
+<p>Keep Globus Connect Personal running and the computer awake and online until the transfer has finished. If the connection drops, the task waits and continues when the computer is back.</p>
+<a class="work-next-action" href="#globus-transfer">Next · Start the transfer <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">04</span>Start the transfer</h3></summary><div class="work-step-body" id="globus-transfer">
+<ol>
+<li>In the File Manager, search the <strong>Collection</strong> field for the name you gave your laptop. Open the folder that holds the data.</li>
+<li>Select <strong>Transfer or Sync to…</strong>. A second panel opens. Set its collection to <code>alliancecan#fir-globus</code> and its path to the destination folder.</li>
+<li>In the laptop panel, select the files and folders to send.</li>
+<li>Open <strong>Transfer &amp; Timer Options</strong> between the two <strong>Start</strong> buttons and add a label that names the dataset. Leave the integrity check on. It is on by default and compares a checksum for every file. When you repeat an upload that was interrupted, also turn on the sync option, which transfers only new or changed files.</li>
+<li>Select <strong>Start</strong> above the laptop panel. A green notice confirms that Globus accepted the task.</li>
+</ol>
+<p>You can close the browser now. To download results, use Fir as the source: select the files in the Fir panel and use its <strong>Start</strong> button.</p>
+<p>A dataset with very many small files transfers slowly and can fill the file quota, so pack it into a <code>tar</code> archive first. Send restricted research data only to storage that is approved for it.</p>
+<a class="work-next-action" href="#globus-verify">Next · Check the task and the copy <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">05</span>Check the task and the copy</h3></summary><div class="work-step-body" id="globus-verify">
+<ol>
+<li>Select <strong>Activity</strong> in the left sidebar and open the task. The overview shows the files and bytes transferred so far. The event log lists errors.</li>
+<li>Globus sends you an email when the task succeeds or fails.</li>
+</ol>
+<p>When the task has finished, count the files and the bytes at the destination on the Fir login node. Compare them with the task overview and with the source, and check the quota.</p>
+<div class="cmd" data-copy="">read -rp "Destination folder on Fir: " dest
+find "$dest" -type f | wc -l
+du -sh --apparent-size "$dest"
+diskusage_report</div>
+<p>Delete the copy on your laptop only after the numbers agree. If the data is for the lab, <a href="#share-data">open the project folder to the whole group</a>.</p>
+<a class="work-next-action" href="#globus-more">Next · Other routes <span aria-hidden="true">→</span></a></div></details></li>
+<li><details class="work-step" name="procedure-globus"><summary><h3><span aria-hidden="true" class="work-step-number">06</span>Other routes: between clusters, from a terminal</h3></summary><div class="work-step-body" id="globus-more">
+<p><strong>Between two clusters:</strong> set one panel to <code>alliancecan#fir-globus</code> and the other to <code>alliancecan#rorqual</code>. You do not need Globus Connect Personal. The data moves directly between the clusters, so your laptop can be off.</p>
+<p><strong>From a terminal:</strong> the Globus command line client starts the same task without the browser. Install it on your laptop, sign in once and look up the two collection IDs.</p>
+<div class="cmd" data-copy="">pipx install globus-cli
+globus login
+globus endpoint search "alliancecan#fir-globus"
+globus endpoint local-id</div>
+<p>The search prints the ID of the Fir collection. <code>local-id</code> prints the ID of this laptop while Globus Connect Personal is running. Put the two IDs and your two folders in place of the bracketed parts:</p>
+<div class="cmd" data-copy="">globus transfer "&lt;laptop ID&gt;:&lt;folder on laptop&gt;/" \
+  "&lt;Fir ID&gt;:&lt;folder on Fir&gt;/" \
+  --recursive --label "dataset upload" --sync-level checksum</div>
+<p>The command prints a task ID. Follow the task with <code>globus task show</code> and that ID, or under Activity in the browser. If the client asks for consent first, run the <code>globus session consent</code> command that it prints.</p>
+<p><a href="https://docs.alliancecan.ca/wiki/Globus">Alliance: Globus</a>. <a href="https://docs.globus.org/guides/tutorials/manage-files/transfer-files/">Globus: transfer files</a>. <a href="https://docs.globus.org/globus-connect-personal/">Globus Connect Personal</a>. <a href="https://docs.globus.org/cli/">Globus command line client</a>.</p>
+</div></details></li>
+</ol>
+
+</section>
+
+  <section class="guide-section work-chapter" id="skills">
+<div class="head"><div><h2>Use Claude Code with Fir</h2><p>Use the lab’s skills in Claude Code on your laptop. For the terminal-only route, <a href="#demo">follow the first batch job</a>.</p></div></div><nav aria-label="Navigate Claude tools" class="work-plate work-skill-route">
+<a class="work-install-path" href="#install-fir-skills"><img alt="" decoding="async" height="560" loading="lazy" src="assets/img/journey-laptop.webp" width="800"/><span>On your laptop</span><strong>Install Fir skills <i aria-hidden="true">→</i></strong></a><div>
+<a href="#skill-prompts-connect"><strong>Connect</strong><span>Fir session</span><i aria-hidden="true">↗</i></a><a href="#skill-prompts-plan"><strong>Plan</strong><span>GPU request</span><i aria-hidden="true">↗</i></a><a href="#skill-prompts-run"><strong>Run</strong><span>Submit a job</span><i aria-hidden="true">↗</i></a><a href="#skill-prompts-inspect"><strong>Inspect</strong><span>Read results</span><i aria-hidden="true">↗</i></a></div></nav><details class="work-install-details work-step" name="fir-tools" open=""><summary><h3>Install the lab’s Fir skills on your laptop</h3></summary>
+
+<div class="ref-disclosure-body" id="install-fir-skills">
+<p>Sign in to Claude Code once to create <code>~/.claude</code>. Install <code>git</code>, <code>python3</code> and <code>jq</code> on your laptop. Have your Alliance username and <a href="#accounts">GPU account</a> ready.</p>
+<p>Clone the lab configuration on first install.</p>
+<div class="cmd" data-copy="">git clone https://github.com/medfm-flare/DRA-skills ~/DRA-config</div>
+<p>Run the installer and enter your account and GPU type. The 10 GB test used <code>nvidia_h100_80gb_hbm3_1g.10gb</code>.</p>
+<div class="cmd" data-copy="">cd ~/DRA-config &amp;&amp; ./setup.sh --modules fir --targets claude</div>
+<p>Verify the configuration and both Slurm skill files.</p>
+<div class="cmd" data-copy="">ls -l ~/.claude/CLAUDE.md ~/.claude/skills/{slurm-job,slurm-status}/SKILL.md</div>
+<details class="lesson-alternate"><summary>Use Claude Code instead</summary><div class="lesson-action">
+<p class="lesson-command-label">Ask Claude on your laptop</p>
+<div class="prompt" data-copy="">Read ~/DRA-config/README.md and install the Fir skills for Claude Code on this laptop.</div>
+</div></details>
+<details class="lesson-evidence">
+<summary>See the installer transcript</summary>
+<div class="lesson-disclosure">
+<figure><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>laptop: ./setup.sh</span></div>
+<pre>[INFO] Configuring Fir module...
+  Slurm username [you]: <mark>&lt;user&gt;</mark>
+  Alliance GPU account: <mark>def-&lt;pi&gt;_gpu</mark>
+  Default GPU type [h100]:
+[ OK ] Created CLAUDE.md with lab config
+[ OK ] Linked ~/.claude/skills/slurm-status -&gt; ~/DRA-config/build/skills/slurm-status
+[ OK ] Linked ~/.claude/skills/slurm-job -&gt; ~/DRA-config/shared/skills/slurm-job/
+<span class="dim">[ ... 13 more links ... ]</span>
+<mark class="ok"> Lab AI coding config installed successfully!</mark></pre></div>
+<figcaption><span class="src real">Real</span>The earlier capture shows the installer linking the skills. In a fresh local test on November 20, the installer also saved the explicit 10 GB profile and exited successfully.</figcaption></figure>
+</div>
+</details>
+</div>
+</details><p>Choose a prompt to copy into Claude Code.</p><div class="skills" id="skill-grid">
+<details class="work-prompt-group work-step" name="fir-tools"><summary><h3>Connect</h3></summary><div class="work-prompts" id="skill-prompts-connect">
+<button class="sk" data-say="First time setting up DRA-config on this laptop, walk me through it." type="button"><span class="q">First time setting up DRA-config on this laptop, walk me through it.</span><span class="sk-meta"><code>onboard</code> · First-time install and SSH setup.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="My Fir session expired, get me reconnected." type="button"><span class="q">My Fir session expired, get me reconnected.</span><span class="sk-meta"><code>connect</code> · Restores your Fir session.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<a href="#setup">Set up Fir access</a>
+</div></details>
+<details class="work-prompt-group work-step" name="fir-tools"><summary><h3>Plan</h3></summary><div class="work-prompts" id="skill-prompts-plan">
+<button class="sk" data-say="Which GPUs are free on Fir right now?" type="button"><span class="q">Which GPUs are free on Fir right now?</span><span class="sk-meta"><code>slurm-status</code> · Free GPUs and queue pressure now.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="Which accounts and GPU types can I use on Fir?" type="button"><span class="q">Which accounts and GPU types can I use on Fir?</span><span class="sk-meta"><code>slurm-resource</code> · agent · Your accounts and GPU types.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="Write an sbatch script for one 40 GB H100 slice on Fir." type="button"><span class="q">Write an sbatch script for one 40 GB H100 slice on Fir.</span><span class="sk-meta"><code>slurm-job</code> · Writes and checks an sbatch script.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="How does billing work for my Fir request?" type="button"><span class="q">How does billing work for my Fir request?</span><span class="sk-meta"><code>ccdb-clusters</code> · Clusters, storage, billing, Python.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<a href="#accounts">Find your project account</a>
+</div></details>
+<details class="work-prompt-group work-step" name="fir-tools"><summary><h3>Run</h3></summary><div class="work-prompts" id="skill-prompts-run">
+<button class="sk" data-say="Submit configs/lora_r16.yaml as a tracked experiment." type="button"><span class="q">Submit configs/lora_r16.yaml as a tracked experiment.</span><span class="sk-meta"><code>submit-experiment</code> · Tracked submit with metadata.yaml.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="Show my running and pending jobs on Fir." type="button"><span class="q">Show my running and pending jobs on Fir.</span><span class="sk-meta"><code>slurm-queue</code> · agent · Your jobs, logs, cancels.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<a href="#loop">Run your own experiment</a>
+</div></details>
+<details class="work-prompt-group work-step" name="fir-tools"><summary><h3>Inspect</h3></summary><div class="work-prompts" id="skill-prompts-inspect">
+<button class="sk" data-say="Job &lt;jobid&gt; failed, what happened?" type="button"><span class="q">Job &lt;jobid&gt; failed, what happened?</span><span class="sk-meta"><code>slurm-debug</code> · Why a job failed or is pending.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="Collect results from finished experiments." type="button"><span class="q">Collect results from finished experiments.</span><span class="sk-meta"><code>harvest</code> · Collects finished results.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="Add a resource snapshot to my training script." type="button"><span class="q">Add a resource snapshot to my training script.</span><span class="sk-meta"><code>slurm-seff-report</code> · Adds resource reporting.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<button class="sk" data-say="My home quota is almost full, what is using it?" type="button"><span class="q">My home quota is almost full, what is using it?</span><span class="sk-meta"><code>slurm-storage</code> · agent · Finds what fills your quota.</span><span class="sk-copy">Copy</span><span aria-live="polite" class="cp">Copied</span></button>
+<a href="#states">Interpret a job state</a>
+</div></details>
+</div>
+
+
+
+<details class="ref-disclosure">
+<summary>See three sessions using these skills</summary>
+<div class="ref-disclosure-body">
+<div class="viewer">
+<input checked="" id="dra-1" name="dra" type="radio"/>
+<input id="dra-2" name="dra" type="radio"/>
+<input id="dra-3" name="dra" type="radio"/>
+<div class="vtabs">
+<label for="dra-1"><b>slurm-job</b><span>writes four scripts and checks them</span></label>
+<label for="dra-2"><b>slurm-job + slurm-debug</b><span>build a smoke test and fix the GPU flag</span></label>
+<label for="dra-3"><b>slurm-seff-report</b><span>makes every job print its own usage</span></label>
+</div>
+<div class="vstage">
+<figure class="v1"><a class="shot" href="assets/img/dra-slurm-job.png"><img alt="Codex using the slurm-job skill: it writes four job scripts for preprocessing, fine-tuning, inference and evaluation and validates them with bash -n." decoding="async" height="657" loading="lazy" src="assets/img/dra-slurm-job.png" width="752"/></a>
+<figcaption><span class="src real">Real</span><b>slurm-job</b> writes four scripts and checks them.</figcaption></figure>
+<figure class="v2"><a class="shot" href="assets/img/dra-smoke-test.png"><img alt="Codex using slurm-job and slurm-debug: it writes a smoke-test script that records peak memory, GPU memory and time per stage, and corrects the salloc line to Fir's GPU syntax." decoding="async" height="692" loading="lazy" src="assets/img/dra-smoke-test.png" width="752"/></a>
+<figcaption><span class="src real">Real</span><b>slurm-job + slurm-debug</b> build a smoke test and fix the GPU flag.</figcaption></figure>
+<figure class="v3"><a class="shot" href="assets/img/dra-seff-report.png"><img alt="Codex using slurm-seff-report: it adds a seff and sacct usage report to the end of four job scripts." decoding="async" height="676" loading="lazy" src="assets/img/dra-seff-report.png" width="752"/></a>
+<figcaption><span class="src real">Real</span><b>slurm-seff-report</b> makes every job print its own usage.</figcaption></figure>
+</div>
+</div>
+<p class="after">Screenshots: Codex, from the DRA-skills <a href="https://github.com/medfm-flare/DRA-skills/blob/main/example.md">example walkthrough</a>. Account and username replaced (yellow). Claude Code uses the same skills.</p>
+</div>
+</details>
+</section>
+
+  <section id="accounts" class="guide-section ref-body-edition">
+    <div class="head"><div><h2>Find your project’s GPU account</h2><p>Match the project in CCDB to an eligible Slurm account on the cluster where you will submit.</p></div></div>
+    <figure class="rc-match">
+      <figcaption>Example match for a research award</figcaption>
+      <div class="rc-match-path">
+        <div class="rc-project-card"><small>CCDB · My Projects</small><strong>rrg-&lt;pi&gt;</strong><span>Project group</span></div>
+        <span class="rc-connector" aria-hidden="true">→</span>
+        <div class="rc-match-list"><small>Slurm · Account</small><code>def-&lt;pi&gt;_gpu</code><strong><code>rrg-&lt;pi&gt;_gpu</code><span>Project match</span></strong></div>
+      </div>
+    </figure>
+    <div class="rc-two-steps">
+      <div><h3>Find the account on the cluster</h3><div class="cmd" data-copy>sshare -U -l</div><p>Read the <strong>Account</strong> column. Confirm with the PI or allocation owner which GPU account funds this project.</p></div>
+      <div><h3>Put the match in your request</h3><div class="rc-code-line"><code>#SBATCH --account=rrg-&lt;pi&gt;_gpu</code></div><p>Replace the example with your exact account. For an interactive job, use <code>salloc --account</code>. Research awards apply to their designated work.</p></div>
+    </div>
+    <p class="ref-note">Comparing eligible accounts? See <a href="#rule-fairshare">how fair-share affects priority</a>.</p>
+    <p class="ref-next">Continue with <a href="#step-3">the first-job tutorial</a>, <a href="#profile">an interactive allocation</a> or <a href="#batch-submit">your own batch submission</a>.</p>
+    <details class="ref-disclosure"><summary>Compare the lab’s CCDB and Fir account records</summary>
+      <div class="ref-disclosure-body">
+    <div class="accts">
+      <figure><h3>Which account am I charged to?</h3><a class="shot flat" href="assets/img/ccdb-account.png?v=2"><img src="assets/img/ccdb-account.png?v=2" width="800" height="600" alt="CCDB home page: an activated role, its sponsor, and a table of resource allocation projects with a default group and an RRG group." loading="lazy" decoding="async"></a>
+        <figcaption><span class="src real">Real</span>CCDB home. Your groups are in the Group Name column. Details redacted.</figcaption></figure>
+      <div>
+        <figure><h3>The same accounts on Fir</h3><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>fir: sshare -U</span></div>
+<pre>             Account       User    RawUsage  EffectvUsage  FairShare    LevelFS
+-------------------- ---------- ----------- ------------- ---------- ----------
+        def-&lt;pi&gt;_cpu     &lt;user&gt;    32296833      0.002719   <mark>0.411626</mark>  24.519194
+        def-&lt;pi&gt;_gpu     &lt;user&gt;   712111349      0.185647   <mark>0.173991</mark>   0.359105
+        rrg-&lt;pi&gt;_gpu     &lt;user&gt; 23905473997      0.457787   <mark>0.173188</mark>   0.145628</pre></div>
+          <figcaption><span class="src real">Real</span>Fir, 2026-11-13. Use the account assigned to your project in <code class="nw">--account</code>. FairShare is one part of queue priority. Names replaced.</figcaption></figure>
+        <figure class="share">
+          <div class="share-bar" role="img" aria-label="One lab group's usage by cluster, allocation year 2026/04 to 2027/03: fir-gpu 96.66 percent, all other clusters 3.34 percent"><i style="width:96.66%">fir-gpu 96.66%</i><i></i></div>
+          <p class="share-key"><span>all other clusters 3.34%</span></p>
+          <figcaption><span class="src real">Real</span>One lab group's usage by cluster, allocation year 2026/04 to 2027/03. Numbers read from CCDB → My Projects → View Group Usage.</figcaption></figure>
+      </div>
+    </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="sizing" class="guide-section ref-body-edition">
+    <div class="head"><div><h2>Compare H100 sizes, CPUs and host RAM</h2><p>Choose a slice that fits your measured GPU peak with headroom. Select a size to copy its Slurm request and compare the two clusters.</p></div></div>
+    <div class="rc-sizing-pair">
+    <div class="ref-request resource-request">
+        <div class="gpu-picker" id="gpu-picker">
+          <figure class="resource-model">
+            <img src="assets/img/resource-gpu-40.webp" width="1000" height="645" alt="" loading="lazy" decoding="async">
+            <figcaption>
+              <span class="gpu-units" aria-hidden="true"><i class="used"></i><i class="used"></i><i class="used"></i><i class="used"></i><i></i><i></i><i></i><i></i></span>
+              One plate = 10 GB of memory.
+            </figcaption>
+          </figure>
+          <div class="resource-controls">
+          <p class="resource-label">H100 memory request</p>
+          <p class="gpu-summary" role="status" aria-atomic="true"><strong><span class="resource-size">40</span> <small>GB</small></strong> <span class="resource-kind">one MIG slice</span></p>
+          <fieldset hidden>
+            <legend>Choose a size</legend>
+            <div class="gpu-choices">
+              <label><input type="radio" name="gpu-memory" value="10" data-resource="nvidia_h100_80gb_hbm3_1g.10gb"><span>10 GB</span></label>
+              <label><input type="radio" name="gpu-memory" value="20" data-resource="nvidia_h100_80gb_hbm3_2g.20gb"><span>20 GB</span></label>
+              <label><input type="radio" name="gpu-memory" value="40" data-resource="nvidia_h100_80gb_hbm3_3g.40gb" checked><span>40 GB</span></label>
+              <label><input type="radio" name="gpu-memory" value="80" data-resource="h100"><span>80 GB</span></label>
+            </div>
+          </fieldset>
+          </div>
+          <div class="resource-output">
+          <h3>Slurm directive</h3>
+          <div class="cmd" data-copy><code class="gpu-directive">#SBATCH --gpus-per-node=nvidia_h100_80gb_hbm3_3g.40gb:1</code></div>
+          <p>Use in <a href="#batch-script">your batch script</a>. <code>:1</code> requests one GPU or slice. The <a href="#step-4">first-job tutorial</a> used 10 GB.</p>
+          <noscript><p>For a 10 or 20 GB slice, replace <code>3g.40gb</code> with <code>1g.10gb</code> or <code>2g.20gb</code>. For the whole GPU, use <code>--gpus-per-node=h100:1</code>.</p></noscript>
+          </div>
+        </div>
+    </div>
+    <div class="rc-hard-table">
+    <h3 class="resource-table-title">CPU and host RAM equivalents</h3>
+    <table class="dtable resource-bundles">
+      <caption>Three-hour GPU partitions · November 20, 2026</caption>
+      <thead><tr><th scope="col">H100 profile</th><th scope="col">Fir</th><th scope="col">Rorqual</th></tr></thead>
+      <tbody>
+        <tr data-memory="10"><th scope="row"><i class="rc-capacity" style="--capacity:12.5%" aria-hidden="true"></i>10 GB<small>1g.10gb</small></th><td>1 core<small>41 GiB RAM</small></td><td>5 cores<small>54 GiB RAM</small></td></tr>
+        <tr data-memory="20"><th scope="row"><i class="rc-capacity" style="--capacity:25.0%" aria-hidden="true"></i>20 GB<small>2g.20gb</small></th><td>3 cores<small>82 GiB RAM</small></td><td>10 cores<small>108 GiB RAM</small></td></tr>
+        <tr data-memory="40"><th scope="row"><i class="rc-capacity" style="--capacity:50.0%" aria-hidden="true"></i>40 GB<small>3g.40gb</small></th><td>5 cores<small>123 GiB RAM</small></td><td>15 cores<small>162 GiB RAM</small></td></tr>
+        <tr data-memory="80"><th scope="row"><i class="rc-capacity" style="--capacity:100.0%" aria-hidden="true"></i>80 GB<small>Whole H100</small></th><td>12 cores<small>288 GiB RAM</small></td><td>36 cores<small>378 GiB RAM</small></td></tr>
+      </tbody>
+    </table>
+    <p class="resource-table-note">These are billing break-even points. Choose CPU and host RAM for your workload. Node capacity and other jobs still limit the available resources.</p>
+    </div>
+    </div>
+    <p class="ref-note">On Fir, select GPUs with <code>--gpus-per-node</code> and omit <code>--partition</code>, <code>--gres</code> and <code>--constraint</code>. Set host RAM separately with <code>--mem</code>. To measure a new workload, <a href="#profile">run an interactive GPU job</a>.</p>
+    <details class="ref-disclosure">
+      <summary>See the partition weights and calculation</summary>
+      <div class="ref-disclosure-body">
+        <p>The lab queried <code>gpubase_bygpu_b1</code> on both clusters at 05:44 UTC on November 20, 2026. Both reported GPU weights of 1,742.86, 3,485.71, 5,228.57 and 12,200 for 10, 20, 40 and 80 GB respectively. Fir reported <code>CPU=1016.67,Mem=42.36G</code>. Rorqual reported <code>CPU=333.33,Mem=32.26G</code>.</p>
+        <p>Divide a GPU weight by the partition’s CPU weight for its core equivalent, or by its memory weight for GiB. The table rounds down to whole cores and GiB. For Fir’s full H100, 12 cores weigh 12,200.04. Slurm truncates that final billable value to 12,200, the same as the GPU. See <a href="https://slurm.schedmd.com/tres.html">Slurm’s billing units and rounding</a>.</p>
+        <p>Run this in the cluster’s login shell to read its current values. For longer jobs, look up the partition that will handle your request.</p>
+        <div class="cmd" data-copy>scontrol show partition gpubase_bygpu_b1 | grep -i TRESBillingWeights</div>
+      </div>
+    </details>
+  </section>
+
+  <section id="storage" class="guide-section ref-body-edition">
+    <div class="head"><div><h2>Storage locations and quotas</h2><p>Choose a file on the map to see where to put it and when to copy it back.</p></div></div>
+    <div class="rc-storage-pair">
+    <div class="resource-storage">
+      <fieldset class="storage-atlas">
+        <legend>Follow a training file</legend>
+        <div class="storage-map">
+          <svg class="storage-tracks" viewBox="0 0 580 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path data-track="home" d="M290 150 H267 Q257 150 250 141 L206 84 Q199 75 188 75 H150"/>
+              <path data-track="scratch" d="M290 150 H313 Q323 150 330 141 L374 84 Q381 75 392 75 H430"/>
+              <path data-track="project" d="M290 150 H267 Q257 150 250 159 L206 216 Q199 225 188 225 H150"/>
+              <path data-track="node" d="M290 150 H313 Q323 150 330 159 L374 216 Q381 225 392 225 H430"/>
+            </g>
+            <circle class="storage-parcel" r="5" cx="0" cy="0" visibility="hidden"/>
+          </svg>
+          <span class="storage-hub" aria-hidden="true">Fir</span>
+          <label class="storage-station" data-place="home">
+            <input type="radio" name="training-file" value="home" aria-controls="file-home">
+            <span class="station-ticket"><strong>Home</strong><code>~/.ssh/config</code></span>
+          </label>
+          <label class="storage-station" data-place="scratch">
+            <input type="radio" name="training-file" value="scratch" aria-controls="file-scratch">
+            <span class="station-ticket"><strong>Scratch</strong><code>train.log</code></span>
+          </label>
+          <label class="storage-station" data-place="project">
+            <input type="radio" name="training-file" value="project" aria-controls="file-project" checked>
+            <span class="station-ticket"><strong>Project</strong><code>best.ckpt</code></span>
+          </label>
+          <label class="storage-station" data-place="node">
+            <input type="radio" name="training-file" value="node" aria-controls="file-node">
+            <span class="station-ticket"><strong>Node disk</strong><code>tiles.tar</code></span>
+          </label>
+        </div>
+        <div class="storage-key"><span>Backed up</span><span>Working space</span></div>
+      </fieldset>
+      <div class="file-readouts" aria-live="polite">
+        <div id="file-home" class="file-readout">
+          <p class="resource-label">Shell &amp; SSH settings</p><h3>Personal settings</h3>
+          <p>Keep shell startup files and SSH settings in <code>$HOME</code>. Home is backed up.</p>
+        </div>
+        <div id="file-scratch" class="file-readout">
+          <p class="resource-label">Active training log</p><h3>Active runs</h3>
+          <p>Put environments and working logs in <code>$SCRATCH</code>. Use <code>printf '%s\n' "$SCRATCH"</code> on the cluster to see its actual path. Files idle for 60 days are eligible for purge on Fir. Copy results you need to project.</p>
+        </div>
+        <div id="file-project" class="file-readout">
+          <p class="resource-label">Final checkpoint</p><h3>Shared results</h3>
+          <p>Project is the lab’s shared space. Copy final checkpoints and shared datasets to <code>/project/&lt;group&gt;</code> and <a href="#share-data">leave them readable by the whole group</a>. Keep file-heavy environments on scratch.</p>
+        </div>
+        <div id="file-node" class="file-readout">
+          <p class="resource-label">Job-local input</p><h3>One-job staging</h3>
+          <p>Request space with <code>--tmp</code> and stage inputs in <code>$SLURM_TMPDIR</code>. Copy outputs back before Slurm clears it at job end.</p>
+        </div>
+      </div>
+    </div>
+    <div class="rc-storage-ledger"><h3>Fir storage snapshot</h3>
+      <table class="dtable rc-limits"><caption>One historical diskusage_report, October 28, 2026. Not default or current quotas.</caption>
+        <thead><tr><th scope="col">Location</th><th scope="col">Space</th><th scope="col">Files</th><th scope="col">Retention</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Home</th><td>19 TiB</td><td>1 million</td><td>Backed up</td></tr>
+          <tr><th scope="row">Scratch</th><td>19 TiB</td><td>1 million</td><td>Purge eligible after 60 idle days</td></tr>
+          <tr><th scope="row">Project</th><td>149 TiB</td><td>500k</td><td>Backed up, shared quota</td></tr>
+          <tr><th scope="row">Node disk</th><td colspan="2">Varies by node</td><td>Cleared at job end</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+    <div class="ref-task" id="check-quota"><h3>Check your own limits on Fir</h3><p>Run this on the login node before staging data. Record the cluster, filesystem, byte limit and file limit. Your home and scratch limits can differ from the historical example. The 500k figure below applies to the project row in that report, not all scratch directories.</p><div class="cmd" data-copy>diskusage_report</div></div>
+      <figure class="quota-figure">
+        <figcaption>Project storage used</figcaption>
+        <div><label for="space-quota">Space used</label><span>59 of 149 TiB · 40%</span><meter id="space-quota" min="0" max="149" value="59">40%</meter></div>
+        <div><label for="file-quota">Files used</label><span>491k of 500k · 98%</span><meter id="file-quota" min="0" max="500" value="491">98%</meter></div>
+        <p>Fir project storage · October 28, 2026</p>
+      </figure>
+      <details class="ref-disclosure">
+      <summary>Inspect the October 28 quota report</summary>
+      <div class="ref-disclosure-body">
+<div class="term wide" id="quota-report"><div class="bar"><i></i><i></i><i></i><span>fir: diskusage_report</span></div>
+<pre>                    Description                Space         # of files
+            /home (user &lt;user&gt;)       149GiB/  19TiB         359K/1000K
+         /scratch (user &lt;user&gt;)      7898GiB/  19TiB         509K/1000K
+    /project (project rrg-&lt;pi&gt;)        59TiB/ 149TiB     <mark class="bad">-&gt;  491K/ 500K</mark>
+   /nearline (project rrg-&lt;pi&gt;)      2068KiB/ 279TiB          44 /5000</pre></div>
+        <p class="capnote"><span class="src real">Real</span>Fir, 2026-10-28. Names replaced.</p>
+      </div>
+    </details>
+    <details class="ref-disclosure" id="share-data">
+      <summary>Share data with the lab</summary>
+      <div class="ref-disclosure-body">
+        <p><strong>Project is the lab’s shared space.</strong> Every lab member should be able to read everything under <code>/project/&lt;group&gt;</code>. Put the datasets, final checkpoints and results that others need there, and send your labmates the path.</p>
+        <h4>Open a project folder to the whole group</h4>
+        <p>Run this on the Fir login node after you put data into project. The files then belong to the project group, every member can read them, and new files in the folder keep the same group.</p>
+        <div class="cmd" data-copy>read -rp "Folder under /project to open to the lab: " shared
+read -rp "Project group, for example def-&lt;pi&gt;: " group
+chgrp -R "$group" "$shared"
+chmod -R g+rX "$shared"
+find "$shared" -type d -exec chmod g+s {} +
+find "$shared" ! -group "$group" | head</div>
+        <p>The last line lists files that are still outside the project group, so it should print nothing. For a folder where labmates also add or change files, use <code>g+rwX</code> in place of <code>g+rX</code>. To see your project groups and the real project paths, run <code>id -Gn</code> and <code>readlink -f ~/projects/*</code>.</p>
+        <p>Run the block again whenever you bring files in with <code>mv</code>. A moved file keeps your personal group. Labmates then cannot read it, and Fir can report “Disk quota exceeded” while the project still has space.</p>
+        <h4>Share a folder from your own scratch</h4>
+        <p>Your scratch folder is normally private to you. To let a labmate read a folder where it is, without a second copy, add an access entry for their Alliance username.</p>
+        <div class="cmd" data-copy>read -rp "Folder under your scratch to share: " shared
+read -rp "Labmate's Alliance username: " mate
+setfacl -m "u:$mate:X" "$SCRATCH"
+setfacl -R -m "u:$mate:rX" "$shared"
+setfacl -R -d -m "u:$mate:rX" "$shared"
+getfacl -p "$shared"</div>
+        <p>The first <code>setfacl</code> line lets your labmate pass through your scratch folder without listing it. The next two give read access to the files that exist now and to files you add later. The output of <code>getfacl</code> should contain a line <code>user:&lt;labmate&gt;:r-x</code>. If the shared folder sits deeper, for example <code>$SCRATCH/data/tiles</code>, repeat the first line for each folder in between, here <code>$SCRATCH/data</code>.</p>
+        <p>Your labmate reads the data at the same path, for example <code>ls /scratch/&lt;you&gt;/tiles</code>. To share with the whole lab at once, replace <code>u:$mate</code> with <code>g:</code> and the project group, for example <code>g:def-&lt;pi&gt;</code>. Files on scratch are still eligible for purge after 60 idle days, so data the lab needs for longer belongs in project.</p>
+        <p>To end the share, run this in the same shell:</p>
+        <div class="cmd" data-copy>setfacl -R -x "u:$mate" "$shared"
+setfacl -R -d -x "u:$mate" "$shared"
+setfacl -x "u:$mate" "$SCRATCH"</div>
+        <p><a href="https://docs.alliancecan.ca/wiki/Sharing_data">Alliance: sharing data</a>.</p>
+      </div>
+    </details>
+    <details class="ref-disclosure" id="large-transfers">
+      <summary>Move a large dataset</summary>
+      <div class="ref-disclosure-body">
+        <ol>
+          <li><strong>Laptop to Fir, or Fir to laptop:</strong> <a href="#globus">transfer it with Globus</a>. The task retries by itself and checks each file after the copy.</li>
+          <li><strong>Between clusters:</strong> use Globus between the two Alliance collections. The data goes directly from one cluster to the other, so do not route it through your laptop.</li>
+          <li><strong>To a labmate on the same cluster:</strong> do not copy it. <a href="#share-data">Share the folder that already exists</a>.</li>
+          <li><strong>Many small files:</strong> pack them into one <code>tar</code> archive before the transfer if you have the space. Small files transfer slowly and count against the file quota.</li>
+        </ol>
+        <p>Check the quota at the destination with <code>diskusage_report</code> before you start. Never move restricted research data to an unapproved endpoint.</p>
+      </div>
+    </details>
+    <details class="ref-disclosure" id="node-local-env">
+      <summary>Stage a reusable Python environment on the node SSD</summary>
+      <div class="ref-disclosure-body">
+        <p>Many workers importing the same packages from shared storage can create metadata traffic. In a single-node job, copy an archive to node-local storage and unpack once before starting Python. This is not automatically faster: compare repeated runs with the same workload and resources.</p>
+        <p>In a compute allocation, set <code>ENV_DIR</code> to an environment that supports relocation. Match the modules and Python build on the job, and rebuild the archive when dependencies change. A regular venv is not necessarily relocatable.</p>
+        <div class="cmd" data-copy>tar -C "${ENV_DIR:?Set ENV_DIR first}" -cf "$SCRATCH/env.tar" .</div>
+        <p>For an existing single-node batch script, keep your account, GPU, CPU, RAM and time directives. Add an appropriately sized <code>#SBATCH --tmp</code> request with the other directives, then load matching modules and add these lines to the job body:</p>
+        <div class="cmd" data-copy>set -euo pipefail
+export VIRTUAL_ENV="${SLURM_TMPDIR:?Missing node-local scratch}/venv"
+mkdir -p "$VIRTUAL_ENV"
+tar -xf "$SCRATCH/env.tar" -C "$VIRTUAL_ENV"
+export PATH="$VIRTUAL_ENV/bin:$PATH"
+"$VIRTUAL_ENV/bin/python" -c 'import sys; print(sys.executable)'
+# Run a representative dependency import before launching workers.
+"$VIRTUAL_ENV/bin/python" inference.py</div>
+        <p><code>--tmp</code> requests disk space per node, not RAM. Write results to approved shared storage, or copy them back before the job ends. For multi-node jobs, every participating node needs its own staged copy. <a href="https://slurm.schedmd.com/sbatch.html#OPT_tmp">Slurm’s temporary disk option</a>.</p>
+      </div>
+    </details>
+    <details class="ref-disclosure">
+      <summary>Check free space inside a running job</summary>
+      <div class="ref-disclosure-body">
+        <p>Available space and inodes depend on the node. Run both checks from the compute job.</p>
+        <div class="cmd" data-copy>df -h "$SLURM_TMPDIR"
+df -i "$SLURM_TMPDIR"</div>
+      </div>
+    </details>
+  </section>
+
+  <section id="states" class="guide-section ref-body-edition">
+    <div class="head"><div><h2>Check a job state or failure</h2><p>On the cluster where you submitted, check the job ID and select its state below.</p></div></div>
+    <div class="ref-task"><h3>Get the job state</h3>
+      <p>Run on the login node. Recent jobs can take a moment to reach accounting.</p>
+      <div class="cmd" data-copy>read -rp "Slurm job ID: " job_id
+squeue -j "$job_id" -o "%.18i %.2t %M %R"
+sacct -X -j "$job_id" --format=JobID,State,ExitCode,Elapsed,Timelimit</div>
+    </div>
+    <div class="rc-diagnostics" aria-label="Slurm job state lookup">
+      <div class="rc-state-set"><h3>Still in the queue <code>squeue</code></h3>
+        <details name="state-active"><summary><b>PD</b> Pending</summary><p><code>Priority</code> → keep the job queued. <code>Resources</code> → wait for a match. Check holds or dependencies before resubmitting. <a href="#rule-queue">Queue rules</a></p></details>
+        <details name="state-active"><summary><b>R</b> Running</summary><p>Open the script’s <code>--output</code> path. For <code>train.sbatch</code>, follow <code>logs/train_JOBID.out</code> for new batches or checkpoints.</p></details>
+      </div>
+      <div class="rc-state-set"><h3>Finished or stopped <code>sacct</code></h3>
+        <details name="state-finished"><summary><b>CD</b> Completed</summary><p>Check <code>0:0</code>, the expected output and <code>seff</code>. <a href="#rule-sizing">Review the request</a>.</p></details>
+        <details name="state-finished"><summary><b>F</b> Failed</summary><p>Read stderr and the batch-step exit code. <a href="#fixes">Find the failing step</a>.</p></details>
+        <details name="state-finished"><summary><b>TO</b> Timed out</summary><p>Compare elapsed time and timelimit. Resume from a usable checkpoint with a measured walltime.</p></details>
+        <details name="state-finished"><summary><b>OOM</b> Out of memory</summary><p>For host RAM, compare <code>MaxRSS</code>, <code>seff</code> and <code>--mem</code>. CUDA OOM can appear as <code>FAILED</code>. <a href="#profile">Measure GPU memory</a> before adjusting the batch or slice.</p></details>
+      </div>
+    </div>
+    <div id="fixes" class="ref-task"><h3>Find the failing step before submitting again</h3>
+      <p>Read the batch step’s exit code and peak host RAM alongside the last log error. Exit 137 alone has several possible causes.</p>
+      <div class="cmd" data-copy>read -rp "Slurm job ID: " job_id
+sacct -j "$job_id" --format=JobID,State,ExitCode,Elapsed,Timelimit,MaxRSS
+seff "$job_id"</div>
+      <p>Follow <code>--output</code> and <code>--error</code> to the logs. Fix missing inputs or modules in the scratch checkout. For an array, inspect the failed index. If submission failed before an ID was issued, check the <a href="#accounts">project GPU allocation</a>. Return to <a href="#loop">your experiment</a> or <a href="#parallel">the array</a> after the fix.</p>
+    </div>
+    <details class="ref-disclosure">
+      <summary>Read two real accounting records</summary>
+      <div class="ref-disclosure-body">
+    <div class="real-out">
+      <figure><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>fir: sacct, three jobs, three endings</span></div>
+<pre>JobID             JobName      State ExitCode    Elapsed  Timelimit     ReqMem
+------------ ------------ ---------- -------- ---------- ---------- ----------
+&lt;job-C&gt;         hpo_cells     <mark class="bad">FAILED</mark>      <mark class="bad">2:0</mark>   00:00:21   02:00:00         8G
+&lt;job-D&gt;      c1_clam_mb_+    <mark class="bad">TIMEOUT</mark>      0:0 <mark class="bad">3-00:00:02</mark> 3-00:00:00       140G
+&lt;job-A&gt;         hello-cpu  <mark class="ok">COMPLETED</mark>      0:0   00:02:01   00:05:00         4G</pre></div>
+        <figcaption><span class="src real">Real</span><code>sacct -j … -X --format=JobID,JobName%12,State,ExitCode,Elapsed,Timelimit,ReqMem</code>. Job IDs replaced.</figcaption></figure>
+      <figure><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>fir: sacct, one job by step</span></div>
+<pre>JobID           JobName      State ExitCode    Elapsed  ReqCPUS     ReqMem     MaxRSS
+------------ ---------- ---------- -------- ---------- -------- ---------- ----------
+&lt;job-A&gt;       hello-cpu  COMPLETED      0:0   00:02:01        2         4G
+&lt;job-A&gt;.bat+      batch  COMPLETED      0:0   00:02:01        2               <mark>415284K</mark>
+&lt;job-A&gt;.ext+     extern  COMPLETED      0:0   00:02:01        2</pre></div>
+        <figcaption><span class="src real">Real</span>The batch step reports <code>MaxRSS=415284K</code> for a job that requested 4 GB of host RAM.</figcaption></figure>
+    </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="rules" class="guide-section ref-body-edition">
+    <div class="head"><div><h2>Lab rules for shared compute</h2><p>Check these <a href="https://github.com/medfm-flare/DRA-skills/blob/f4f0906d65a040a02942dc1d01cca46be084f9f9/shared/skills/ccdb-clusters/references/slurm.md#L63-L76">lab targets</a> after warm-up on steady, compute-bound runs. Allow headroom for validation and checkpoints.</p></div></div>
+    <nav class="rc-targets" aria-label="Lab review targets for representative training">
+      <a href="#rule-gpu"><span>GPU busy time</span><strong>≥90<small>%</small></strong><i style="--value:90%" aria-hidden="true"></i><span>Kernel-active time / sampled time</span></a>
+      <a href="#rule-sizing"><span>CPU efficiency</span><strong>≥80<small>%</small></strong><i style="--value:80%" aria-hidden="true"></i><span>CPU time / allocated core-time</span></a>
+      <a href="#rule-sizing"><span>Host RAM efficiency</span><strong>≥80<small>%</small></strong><i style="--value:80%" aria-hidden="true"></i><span>Peak RAM / requested RAM</span></a>
+    </nav>
+    <details class="lab-rule-group">
+      <summary><strong>Measure GPU activity</strong></summary>
+      <div class="lab-rule-content" id="rule-gpu">
+        <p>Sample several minutes on each GPU and record steps per second. Gaps between batches can point to input loading, CPU preprocessing or workers waiting on one another.</p>
+        <p><strong>Whole GPU.</strong> Sample from a second shell inside the same allocation while training runs. Press Ctrl-C in the monitoring shell to stop the trace.</p>
+        <div class="cmd" data-copy>nvidia-smi --query-gpu=timestamp,index,utilization.gpu --format=csv -l 5</div>
+        <p><strong>MIG slice.</strong> Use an attributable per-slice trace where available. Otherwise report utilization as “unavailable” and record throughput and peak GPU memory separately. <a href="https://metrix.rorqual.alliancecan.ca/">Rorqual job monitoring</a> · <a href="https://slurm.schedmd.com/gres.html#Accounting">Slurm’s MIG accounting limits</a> · <a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html">NVIDIA metric definitions</a>.</p>
+        <aside class="lab-observation"><strong>What we could measure on Rorqual</strong><p>On November 20, a 10 GB slice completed 591 matrix multiplications in 120.1 seconds. Slurm’s batch-step counter read zero. Per-slice activity remained unverified, so the run record marks it unavailable. <a href="#run-verification">Open the run record</a>.</p></aside>
+      </div>
+    </details>
+    <details class="lab-rule-group">
+      <summary><strong>Review CPU and RAM</strong></summary>
+      <div class="lab-rule-content" id="rule-sizing">
+        <p>Run <code>seff</code> on the login node after every job. If CPU or RAM efficiency repeatedly falls below 80%, test a smaller request in a short run and compare throughput.</p>
+        <div class="cmd" data-copy>read -rp "Finished job ID: " job
+seff "$job"</div>
+        <p>Our Rorqual example used 1.01 GB of 8.00 GB of host RAM (12.64%). Before shrinking a full training run, measure its largest batch, validation and checkpoint. For GPU size, <a href="#sizing">compare the H100 profiles</a> against those peaks and the throughput you need. <a href="#profile">Profile a run interactively</a>.</p>
+      </div>
+    </details>
+    <details class="lab-rule-group">
+      <summary><strong>Check account fair-share</strong></summary>
+      <div class="lab-rule-content" id="rule-fairshare">
+        <p>Use your <a href="#accounts">project’s GPU account</a>. An idle allocation accrues the same usage as a busy one of equal size and duration. Save your work and <code>exit</code> when finished.</p>
+        <p>Higher recent billed usage relative to the group’s share can lower the fair-share component of future jobs. Eligible queue age and other factors also affect priority. <a href="https://slurm.schedmd.com/priority_multifactor.html">How Slurm calculates priority</a>.</p>
+        <p>On the login node, check <code>FairShare</code> for your account, then see how <code>AGE</code> and <code>FAIRSHARE</code> contribute to your pending jobs.</p>
+        <div class="cmd" data-copy>sshare -U -l
+sprio -u "$USER"</div>
+        <p>If you have no eligible pending jobs, <code>sprio</code> may show only the column headings.</p>
+      </div>
+    </details>
+    <details class="lab-rule-group">
+      <summary><strong>Preserve queue age and set walltime</strong></summary>
+      <div class="lab-rule-content ref-rule" id="rule-queue">
+      <p>Cancelling a valid pending job and submitting it again resets its age. One Fir job lost six days this way. Check the pending reason first. A maintenance reservation can keep the requested GPUs unavailable regardless of queue priority.</p>
+      <details class="ref-disclosure">
+      <summary>See what a resubmission resets</summary>
+      <div class="ref-disclosure-body">
+        <svg class="prio" viewBox="0 0 340 164" role="img" aria-label="Eligible queue age builds over time. Cancelling and resubmitting resets the new job’s age to zero.">
+          <line class="ax" x1="30" y1="134" x2="328" y2="134"/><line class="ax" x1="30" y1="10" x2="30" y2="134"/>
+          <path class="alone" d="M30 134L328 22"/>
+          <path class="real" d="M30 134L155 87L155 134L328 69"/>
+          <circle cx="155" cy="87" r="4" fill="var(--bad)"/>
+          <text x="213" y="123" class="lab-bad">resubmitted</text>
+          <text x="186" y="25">left in queue</text>
+          <text x="30" y="156">submit</text><text x="328" y="156" text-anchor="end">time in queue →</text>
+          <text x="16" y="76" text-anchor="middle" transform="rotate(-90 16 76)">eligible age</text>
+        </svg>
+        <p class="capnote"><span class="src ex">Illustration</span>Both jobs can accrue age while eligible. A start also needs available resources.</p>
+      </div>
+    </details>
+      <p>Estimate walltime from measured training steps, then allow time for validation and checkpoints. A shorter, realistic request can fit gaps between scheduled jobs.</p>
+      <details class="ref-disclosure">
+      <summary>Compare Fir nodes by maximum walltime</summary>
+      <div class="ref-disclosure-body">
+<div class="wall" role="img" aria-label="Total Fir GPU nodes eligible by requested walltime on November 13. 100 for 3 hours, 100 for 12 hours, 90 for 24 hours, 60 for 72 hours, 30 for 168 hours.">
+          <div><span>100</span><i style="height:100%"></i></div><div><span>100</span><i style="height:100%"></i></div><div><span>90</span><i style="height:90%"></i></div><div><span>60</span><i style="height:60%"></i></div><div><span>30</span><i style="height:30%"></i></div>
+        </div>
+        <div class="wall-x"><span>≤ 3 h</span><span>≤ 12 h</span><span>≤ 24 h</span><span>≤ 72 h</span><span>≤ 168 h</span></div>
+        <p class="capnote"><span class="src real">Real</span>Total GPU nodes per walltime class, <code>partition-stats</code> on Fir, 2026-11-13.</p>
+      </div>
+    </details>
+      </div>
+    </details>
+    <details class="lab-rule-group">
+      <summary><strong>Store files and checkpoints</strong></summary>
+      <div class="lab-rule-content ref-rule" id="rule-storage">
+      <p>Keep environments and caches on scratch. Copy final checkpoints and results to project storage. Check both bytes and file count with <code>diskusage_report</code>. On Fir, this project had plenty of space left when it reached 98% of its file quota.</p>
+      <p><a href="#check-quota">Check your current quotas and see the lab’s October report</a>.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="rorqual" class="guide-section ref-body-edition">
+    <div class="head"><div><h2>Fir and Rorqual compared</h2><p>Use the same SSH key, Duo and lab skills on either cluster.</p></div></div>
+    <div class="rc-clusters">
+      <article><h3><i class="rc-machine rc-fir" aria-hidden="true"></i>Fir</h3>
+        <div class="cmd" data-copy>ssh fir.alliancecan.ca</div>
+        <dl><div><dt>Lab home limit</dt><dd><strong>19 TiB</strong> · 1 million files</dd></div>
+          <div><dt>Lab GPU accounts</dt><dd><code>def-&lt;pi&gt;_gpu</code> <code>rrg-&lt;pi&gt;_gpu</code></dd></div></dl></article>
+      <article><h3><i class="rc-machine rc-rorqual" aria-hidden="true"></i>Rorqual</h3>
+        <div class="cmd" data-copy>ssh rorqual.alliancecan.ca</div>
+        <dl><div><dt>Lab home limit</dt><dd><strong>50 GB</strong> · 500k files</dd></div>
+          <div><dt>Lab GPU accounts</dt><dd><code>def-&lt;pi&gt;_gpu</code></dd></div></dl></article>
+    </div>
+    <p class="rc-shared-hardware"><strong>H100 on both</strong> <span>MIG slices · 10, 20, 40 GB</span> <span>Whole GPU · 80 GB</span></p>
+    <details class="ref-disclosure" id="cluster-alternatives">
+      <summary>Check Trillium and Narval before moving a job</summary>
+      <div class="ref-disclosure-body">
+        <table class="dtable"><caption>Choose by your account, job shape and data location</caption>
+          <thead><tr><th scope="col">Cluster</th><th scope="col">What to verify before submitting</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Fir / Rorqual</th><td>Use the account and GPU profiles verified for that cluster, not the other cluster’s defaults.</td></tr>
+            <tr><th scope="row">Trillium</th><td>SciNet lists four H100 80 GB GPUs per GPU node. Check the current GPU node request and walltime rules in the <a href="https://docs.scinet.utoronto.ca/index.php/Trillium_Quickstart">SciNet quickstart</a>; don’t substitute specifications for Trillium-AI.</td></tr>
+            <tr><th scope="row">Narval</th><td>Check partition limits, working allocation and how to move authorized data from the <a href="https://portail.narval.calculquebec.ca/">Narval user portal</a> before changing clusters.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="ref-note">Rorqual checked Nov 20, 2026 · <a href="#accounts">Project accounts</a> · <a href="#profile">40 GB interactive test</a> · <a href="#loop">Batch workflow</a></p>
+    <figure class="rc-walltime"><figcaption>Eligible GPU nodes by walltime</figcaption>
+      <p class="rc-chart-legend"><span>Fir</span><span>Rorqual</span></p>
+        <div class="wall2" role="img" aria-label="GPU nodes by maximum walltime, Fir then Rorqual: 3 hours 100 and 66; 12 hours 100 and 66; 24 hours 90 and 54; 72 hours 60 and 36; 168 hours 30 and 15">
+          <div><span><i style="height:100%"><em>100</em></i><i class="r" style="height:66%"><em>66</em></i></span><small>≤ 3 h</small></div>
+          <div><span><i style="height:100%"><em>100</em></i><i class="r" style="height:66%"><em>66</em></i></span><small>≤ 12 h</small></div>
+          <div><span><i style="height:90%"><em>90</em></i><i class="r" style="height:54%"><em>54</em></i></span><small>≤ 24 h</small></div>
+          <div><span><i style="height:60%"><em>60</em></i><i class="r" style="height:36%"><em>36</em></i></span><small>≤ 72 h</small></div>
+          <div><span><i style="height:30%"><em>30</em></i><i class="r" style="height:15%"><em>15</em></i></span><small>≤ 168 h</small></div>
+        </div>
+      <p class="rc-chart-foot">Nov 13, 2026 · Includes occupied nodes.</p>
+    </figure>
+    <details class="ref-disclosure">
+      <summary>Check current node counts</summary>
+      <div class="ref-disclosure-body"><p>From the login node on each cluster, compare the total and idle GPU rows for the time limit your job needs.</p>
+        <div class="cmd" data-copy>partition-stats</div></div>
+    </details>
+    <details class="ref-disclosure">
+      <summary>Rorqual GPU and account records</summary>
+      <div class="ref-disclosure-body">
+    <figure class="rq-out"><div class="term wide"><div class="bar"><i></i><i></i><i></i><span>rorqual: GPU types, then sshare -U</span></div>
+<pre><span class="p">$</span> sinfo -h -o "%G" | tr "," "\n" | sed "s/(.*//" | sort -u
+gpu:h100:4
+gpu:nvidia_h100_80gb_hbm3_1g.10gb:8
+gpu:nvidia_h100_80gb_hbm3_2g.20gb:4
+gpu:nvidia_h100_80gb_hbm3_3g.40gb:4
+<span class="p">$</span> sshare -U
+Account                    User  RawShares  NormShares    RawUsage  EffectvUsage  FairShare
+-------------------- ---------- ---------- ----------- ----------- ------------- ----------
+def-&lt;pi&gt;_cpu             &lt;user&gt;          1    0.200000    41995633      0.999991   <mark>0.596193</mark>
+def-&lt;pi&gt;_gpu             &lt;user&gt;          1    0.200000  3206314849      0.999827   <mark>0.241538</mark></pre></div>
+      <figcaption><span class="src real">Real</span>Rorqual, November 13, 2026. This lab login had a default GPU allocation. Names are anonymized and rows abbreviated. Home limits come from <code>diskusage_report</code> on each cluster.</figcaption></figure>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <span>FLARE Lab, UHN and the University of Toronto. Captures taken 2026-11-13 unless dated.</span>
+    <span><a href="https://github.com/medfm-flare/DRA-skills">DRA-skills on GitHub</a> · <a href="https://docs.alliancecan.ca/wiki/Fir">Fir docs</a></span>
+  </footer>
+</main>
+<script src="assets/site.js"></script>
+<script src="assets/fir.js"></script>
+<script src="assets/walkthrough.js"></script>
+<script src="assets/run-replay.js"></script>
+<script src="assets/job-journey.js"></script>
+<script src="assets/resource-studio.js"></script>
+<script src="assets/field-guide.js?v=70a8c208"></script>
+<script src="assets/reader.js?v=ff4fff06"></script>
+</body>
+</html>

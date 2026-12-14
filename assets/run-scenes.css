@@ -1,0 +1,176 @@
+/* The seven tabletops share one scale. Their objects, instruments and paper
+   change with the task; all meaningful readings are also ordinary text. */
+#demo .run-scene {
+  --scene-blue: #204ab4;
+  --scene-ink: #192d48;
+  --scene-type: #344d69;
+  --scene-line: #a8b9cb;
+  min-width: 0;
+  margin: 0;
+  color: var(--scene-ink);
+}
+#demo .run-view {
+  min-width: 0;
+  container-type: inline-size;
+}
+#demo .run-tableau {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(130px, 27vw, 214px);
+  height: clamp(128px, 43cqw, 214px);
+  background-color: #e9eff4;
+  background-image: radial-gradient(ellipse at 52% 8%,#fafbfd 0%,#eef2f5 43%,#dce4ec 100%);
+  border-radius: 14px 14px 0 0;
+}
+#demo .run-scene .scene-object {
+  position: absolute;
+  display: block;
+  object-fit: contain;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+}
+#demo .run-caption {
+  border-top: 1px solid #c7d4e1;
+  margin: 0;
+  padding: 10px clamp(11px,3.6cqw,20px) 11px;
+  color: #2c435e;
+  background: #f3f6f9;
+  border-radius: 0 0 14px 14px;
+  font: 500 15px/1.4 var(--sans);
+}
+#demo .run-scene .scene-label {
+  position: absolute;
+  font: 620 clamp(12px,2.8cqw,15px)/1.25 var(--sans);
+  color: var(--scene-type);
+}
+#demo .run-scene :is(.scene-chip,.dispatch-ticket,.dispatch-time) {
+  position: absolute;
+  display: inline-block;
+  padding: 4px 8px;
+  font: 600 clamp(11px,2.8cqw,14px)/1.2 var(--mono);
+  border-radius: 3px;
+}
+
+/* A shell travels across the wire only after authenticating. */
+#demo .shell-laptop { left: 1%; bottom: 13%; width: 46%; height: 77%; z-index: 1; }
+#demo .shell-node { right: 2%; bottom: 16%; width: 40%; height: 63%; z-index: 1; }
+#demo .shell-wire { position: absolute; top: 62%; left: 31%; width: 42%; height: 4px; background: repeating-linear-gradient(90deg,#a8b8c9 0 5px,transparent 5px 8px); }
+#demo .shell-wire i { position: absolute; left: 4%; width: 8px; height: 8px; top: -2px; border-radius: 50%; background: #586f88; }
+#demo .shell-local { left: 15%; bottom: 6%; }
+#demo .shell-remote { right: 13%; bottom: 6%; }
+#demo .shell-chip { left: 50%; top: 11%; transform: translateX(-50%); color: #3b5069; background: #f7f9fb; border: 1px solid #bdcbd8; }
+#demo [data-view="before"] .shell-node { opacity: .45; filter: grayscale(.7); }
+#demo [data-view="after"] .shell-wire { background: #3b67c0; }
+#demo [data-view="after"] .shell-wire i { left: 92%; background: #1e48b9; }
+#demo [data-view="after"] .shell-chip { border-color: #345bc2; color: #fff; background: var(--scene-blue); }
+
+/* Local skill links click into a miniature installation tray. */
+#demo .scene-skills .run-tableau { background: linear-gradient(128deg,#e9eef4 15%,#f1f4f8 59%,#dce5ee 100%); }
+#demo .skills-machine { left: 0; bottom: 8%; width: 54%; height: 88%; }
+#demo .skill-links { position: absolute; left: 49%; top: 9%; width: 40%; height: 45%; }
+#demo .skill-links span {
+  display: flex; align-items: center; position: absolute;
+  min-height: 22px; height: 40%; width: 92%; padding: 0 8%;
+  border: 1px solid #b1becb; border-radius: 4px; box-shadow: 0 3px 0 #bac4d0,0 7px 8px #23365715;
+  background: linear-gradient(105deg,#fff,#e6ebf1); color: #324763;
+  font: 600 clamp(12px,2.85cqw,15px)/1.25 var(--mono);
+}
+#demo .skill-links span:first-child { left: 0; top: 0; transform: rotate(-7deg); }
+#demo .skill-links span:last-child { right: -4%; bottom: 0; transform: rotate(5deg); }
+#demo .skill-socket { position: absolute; left: 47%; right: 5%; bottom: 6%; padding: 4px 3%; border: 1px solid #a2b3c6; border-radius: 5px; background: #e2e9f0; }
+#demo .skill-socket span { display: block; color: #45576c; font: 550 clamp(10px,2.45cqw,13px)/1.3 var(--sans); }
+#demo .skill-socket code, #demo .files-path {
+  color: #213d64; background: transparent; padding: 0; font: 600 clamp(11px,2.9cqw,16px)/1.3 var(--mono);
+}
+#demo .skill-socket code { display: block; margin-top: 2px; }
+#demo [data-view="after"] .skill-links { left: 49%; top: 10%; width: 44%; }
+#demo [data-view="after"] .skill-links span { transform: none; background: #2b52a9; border-color: #204082; box-shadow: 0 2px 0 #16356c; color: #fff; }
+#demo [data-view="after"] .skill-links span:first-child { left: 0; }
+#demo [data-view="after"] .skill-links span:last-child { left: 0; }
+#demo [data-view="after"] .skill-socket { border-color: #98aeca; background: #d8e3f4; }
+
+/* The five readouts correspond to the five walltime columns in partition-stats. */
+#demo .scene-cluster .run-tableau { background: linear-gradient(130deg,#d6dfe8,#f4f6f9 60%,#d9e3ec); }
+#demo .scene-monitor {
+  position: absolute; z-index: 1; inset: 10% 5% 18%; padding: clamp(7px,2.1cqw,12px) clamp(8px,3cqw,15px);
+  background: linear-gradient(140deg,#21334a,#112034); color: #f6f8fb;
+  box-shadow: 0 0 0 2px #c1ccd8, 1px 4px 0 2px #8898ad, 0 11px 16px #52677c36;
+  border: clamp(3px,1cqw,5px) solid #ebf0f5; border-radius: 7px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+#demo .monitor-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 3px; margin-bottom: 6px; }
+#demo .monitor-heading strong { color: #f4f7fc; font: 600 clamp(13px,3.1cqw,17px)/1.25 var(--sans); }
+#demo .monitor-heading span { color: #b7cce4; font: 500 clamp(9px,2.2cqw,12px)/1.3 var(--mono); }
+#demo .monitor-cells { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; margin: 0; }
+#demo .monitor-cells > div { padding: 3px 1px; border-top: 1px solid #50647d; text-align: center; }
+#demo .monitor-cells dt { color: #b6c8dd; font: 500 clamp(10px,2.45cqw,13px)/1.3 var(--mono); }
+#demo .monitor-cells dd { color: #a1b5c9; font: 550 clamp(22px,6cqw,35px)/1.05 var(--mono); margin: 2px 0 0; }
+#demo [data-view="after"] .monitor-cells dd { color: #a9cdff; }
+#demo .monitor-foot { position: absolute; bottom: 7%; left: 38%; width: 24%; height: 12%; border-bottom: 3px solid #8294a7; background: linear-gradient(90deg,transparent 23%,#a3b1bf 23% 77%,transparent 77%); }
+
+/* Two separate files move out of the scratch drawer. */
+#demo .files-drawer { width: 50%; height: 83%; left: 0; bottom: 9%; }
+#demo .files-path { position: absolute; display: block; left: 7%; bottom: 6%; padding: 2px 5px; border-radius: 2px; background: #eef2f6; }
+#demo .file-guide { position: absolute; left: 47%; right: 6%; top: 16%; height: 61%; display: flex; flex-direction: column; justify-content: space-evenly; }
+#demo .file-guide span { padding: 5px 9px; border: 1px dashed #9aafc5; border-radius: 3px; color: #546b83; font: 550 clamp(12px,2.9cqw,15px)/1.3 var(--sans); }
+#demo [data-view="before"] .files-drawer { filter: saturate(.58); }
+#demo .file-sheet { position: absolute; left: 47%; width: 43%; height: 37%; padding: 4px 8px; display: flex; align-items: center; gap: 7px; border: 1px solid #bdc9d5; border-left: 3px solid #6082b9; border-radius: 4px; background: #fefefd; box-shadow: 1px 3px 0 #bcc7d2,1px 6px 9px #23435c16; }
+#demo .file-sheet::after { content: ""; position: absolute; top: 0; right: 0; width: 10px; height: 10px; background: linear-gradient(45deg,#b3c4da 0 48%,#edf1f6 49%); }
+#demo .file-sheet code { padding: 0; color: #223b58; background: transparent; font: 550 clamp(11px,3cqw,16px)/1.3 var(--mono); }
+#demo .file-python { top: 10%; transform: rotate(-4deg); }
+#demo .file-slurm { top: 44%; left: 52%; transform: rotate(4deg); background: #d8e5f8; border-left-color: var(--scene-blue); }
+
+/* Slurm trades the batch script for a number the reader can carry forward. */
+#demo .scene-submission .run-tableau { background: linear-gradient(126deg,#d6e2ef,#e9f0f8 66%,#d1ddec); }
+#demo .submission-press { width: 56%; height: 92%; left: .8%; bottom: 0; }
+#demo .submission-ticket { position: absolute; top: 19%; right: 5%; width: 41%; min-height: 59%; display: flex; flex-direction: column; justify-content: center; padding: 6px clamp(7px,2.4cqw,16px); border-radius: 2px; background: #f8f8f2; box-shadow: 1px 3px 1px #94a5b5,2px 9px 12px #384c6524; transform: rotate(-4deg); }
+#demo .submission-ticket::before, #demo .submission-ticket::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; background: radial-gradient(circle at 50% 50%,#b6c3cd 1px,transparent 1.5px) center/4px 9px; }
+#demo .submission-ticket::before { left: 2px; }
+#demo .submission-ticket::after { right: 2px; }
+#demo .submission-ticket span { color: #4c6176; font: 600 clamp(10px,2.6cqw,14px)/1.2 var(--sans); }
+#demo .submission-ticket strong { margin: 4px 0; color: #243b56; font: 650 clamp(15px,4.3cqw,24px)/1.1 var(--mono); letter-spacing: -.04em; }
+#demo .submission-ticket small { border-top: 1px dashed #acbccc; padding-top: 4px; color: #4c6176; font: 500 clamp(10px,2.5cqw,13px)/1.2 var(--sans); }
+#demo [data-view="after"] .submission-ticket { top: 13%; transform: rotate(3deg); border-top: 5px solid #2e59ba; }
+#demo [data-view="after"] .submission-ticket strong { color: #1646a8; }
+
+/* The second archived observation comes later. Querying does not move a job. */
+#demo .scene-dispatch .run-tableau { background: linear-gradient(132deg,#e9edf1,#dfe8f2); }
+#demo .dispatch-queue { width: 43%; height: 56%; left: 2%; bottom: 26%; }
+#demo .dispatch-compute { width: 42%; height: 56%; right: 2%; bottom: 26%; }
+#demo .dispatch-rail { position: absolute; top: 47%; left: 26%; right: 24%; height: 1px; background: repeating-linear-gradient(90deg,#90a9c4 0 4px,transparent 4px 7px); }
+#demo .dispatch-ticket { left: 13%; top: 13%; transform: rotate(-3deg); color: #244d91; background: #f8fbff; border: 1px solid #92aac8; box-shadow: 1px 3px 0 #b4c1d0; }
+#demo .dispatch-time { bottom: 3%; left: 50%; transform: translateX(-50%); font-size: clamp(10px,2.55cqw,13px); white-space: nowrap; color: #334f70; background: #d3deeb; }
+#demo .dispatch-start { left: 13%; bottom: 19%; }
+#demo .dispatch-end { right: 10%; bottom: 19%; }
+#demo [data-view="before"] .dispatch-compute { opacity: .45; filter: saturate(.4); }
+#demo [data-view="after"] .dispatch-ticket { left: 64%; border-color: #24499d; background: var(--scene-blue); color: #fff; transform: rotate(3deg); }
+#demo [data-view="after"] .dispatch-rail { background: #6183b6; }
+#demo [data-view="after"] .dispatch-queue { opacity: .64; }
+
+/* Separate receipts keep host RAM and CUDA memory in their actual units. */
+#demo .scene-report .run-tableau { display: flex; align-items: center; justify-content: center; gap: 3%; background: radial-gradient(ellipse at 45% 8%,#475d7a,#253a56 78%); }
+#demo .report-tape { width: 41%; min-width: 0; min-height: 72%; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 5px 3%; box-shadow: 1px 4px 0 #1727363b,3px 7px 9px #14223633; background: linear-gradient(115deg,#fff,#e9eceb); }
+#demo .report-gpu { transform: rotate(-3deg); }
+#demo .report-ram { transform: rotate(3deg); }
+#demo .report-source { border-bottom: 1px dashed #aebbc8; padding-bottom: 4px; color: #355474; font: 600 clamp(11px,2.7cqw,14px)/1.2 var(--mono); }
+#demo .report-tape span { color: #425870; font: 500 clamp(11px,2.6cqw,14px)/1.2 var(--sans); }
+#demo .report-tape strong { color: #36506c; font: 650 clamp(22px,6.2cqw,35px)/1.05 var(--sans); letter-spacing: -.055em; white-space: nowrap; }
+#demo .report-tape strong i { font: 600 .55em/1 var(--sans); letter-spacing: 0; }
+#demo .report-tape small { color: #476078; font: 550 clamp(10px,2.55cqw,13px)/1.2 var(--sans); }
+#demo [data-view="after"] .report-gpu { background: linear-gradient(135deg,#fff,#e4edfc); }
+#demo [data-view="after"] .report-gpu strong { color: #204bb2; }
+#demo [data-view="after"] .report-tape { transform: none; }
+#demo [data-view="after"] .report-ram { margin-top: 5%; }
+
+@media (prefers-reduced-motion:no-preference) {
+  #demo .run-scene[data-phase="after"] [data-view="after"] .shell-wire i { animation: run-ssh .45s ease-out both; }
+  #demo .run-scene[data-phase="after"] [data-view="after"] :is(.skill-links,.file-sheet,.submission-ticket,.report-tape) { animation: run-arrive .3s ease-out both; }
+  #demo .run-scene[data-phase="after"] [data-view="after"] .dispatch-ticket { animation: run-dispatch .45s ease-in-out both; }
+  #demo .run-scene[data-phase="after"] [data-view="after"] .monitor-cells dd { animation: run-reveal .25s ease-out both; }
+  @keyframes run-ssh { from { left: 4%; } to { left: 92%; } }
+  @keyframes run-dispatch { from { left: 13%; } to { left: 64%; } }
+  @keyframes run-arrive { from { opacity: .65; translate: 0 7px; } to { opacity: 1; translate: 0; } }
+  @keyframes run-reveal { from { opacity: .35; } to { opacity: 1; } }
+}

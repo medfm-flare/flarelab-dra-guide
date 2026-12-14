@@ -1,0 +1,169 @@
+/* One current action, with the remaining steps and the evidence within reach. */
+.manual .lesson { --lesson-edge: var(--line, #cad3df); --lesson-ink: var(--ink, #172133); }
+.manual .lesson .lesson-heading > div { display: block; }
+.manual .lesson .lesson-heading h2 { max-width: none; }
+.manual .lesson .lesson-heading p { max-width: 66ch; margin: 9px 0 0; line-height: 1.48; }
+.manual .lesson .lesson-heading { margin-bottom: clamp(18px, 2vw, 30px); }
+.lesson-shell {
+  display: grid; grid-template-columns: minmax(150px, 215px) minmax(0, 850px);
+  align-items: start; gap: clamp(17px, 3.4vw, 66px);
+}
+.lesson-outline { min-width: 0; }
+.lesson-step-choice { display: none; }
+.lesson-outline ol { list-style: none; margin: 0; padding: 0; }
+.lesson-outline li { margin: 0; }
+.lesson-outline a {
+  display: flex; align-items: center; gap: 10px; min-height: 45px; padding: 7px 11px;
+  color: var(--muted); text-decoration: none; font: 550 15px/1.25 var(--sans); border-radius: 7px;
+}
+.lesson-number {
+  display: inline-grid; place-items: center; width: 23px; height: 23px; flex: none; color: var(--muted);
+  border: 1px solid var(--lesson-edge); border-radius: 50%; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.lesson-outline a:hover { background: var(--code); color: var(--lesson-ink); }
+.lesson-outline a[aria-current] { color: var(--accent-ink); background: var(--accent-2); }
+.lesson-outline a[aria-current] .lesson-number { color: white; background: var(--accent); border-color: var(--accent); }
+.lesson-pages { min-width: 0; }
+.manual .lesson-page {
+  display: block; color: var(--lesson-ink); background: var(--panel);
+  padding: clamp(18px, 2.5vw, 39px); border: 1px solid var(--lesson-edge);
+  border-radius: 14px; min-width: 0;
+}
+.lesson-page + .lesson-page { margin-top: 18px; }
+.lesson-page[hidden] + .lesson-page { margin-top: 0; }
+.manual .lesson [hidden] { display: none !important; }
+.lesson-page:focus { outline: none; }
+.lesson-page:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.manual .lesson .lesson-progress {
+  font: 600 14px/1.35 var(--sans); color: var(--accent-ink); margin: 0 0 9px;
+}
+.manual .lesson h3 {
+  font: 600 clamp(26px, 2.5vw, 39px)/1.12 var(--display);
+  letter-spacing: -.042em; margin: 0 0 10px; color: var(--lesson-ink); text-wrap: balance;
+}
+.manual .lesson-page > p:not(.lesson-progress,.tip) {
+  margin: 12px 0; color: var(--muted); font: 400 16px/1.55 var(--sans); max-width: 69ch;
+}
+.manual .lesson .lesson-action { margin: 15px 0 12px; min-width: 0; }
+.manual .lesson .lesson-command-label { font: 600 14px/1.4 var(--sans); color: var(--muted); margin: 0 0 6px; }
+.manual .lesson :is(.cmd,.prompt) { box-sizing: border-box; width: 100%; max-width: 100%; min-height: 48px; margin: 0; padding: 14px 52px 14px 16px; }
+.manual .lesson .cmd { font: 15px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.manual .lesson .prompt {
+  font: 400 16px/1.55 var(--sans); background: var(--accent-2); border: 0; border-left: 3px solid var(--accent);
+}
+.manual .lesson .prompt::before { display: none; }
+.manual .lesson .copy { width: 40px; height: 40px; right: 5px; top: 4px; }
+.manual .lesson .cap { max-width: 690px; }
+.manual .lesson .tip { margin-block: 13px; padding: 1px 0; max-width: 100%; border: 0; background: transparent; color: var(--muted); font-size: 15px; }
+.manual .lesson .tip svg { margin-top: 3px; }
+.lesson-evidence, .lesson-alternate, .lesson-prereq { min-width: 0; }
+.lesson-page > details { margin: 8px 0; }
+.lesson-page details > summary, .lesson-prereq > summary {
+  display: flex; align-items: center; gap: 9px; min-height: 44px; color: var(--accent-ink);
+  font: 550 15px/1.35 var(--sans); cursor: pointer; list-style: none;
+}
+.lesson-page details > summary::-webkit-details-marker, .lesson-prereq > summary::-webkit-details-marker { display: none; }
+.lesson-page details > summary::before, .lesson-prereq > summary::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 2px; flex: none;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
+}
+.lesson-page details[open] > summary::before, .lesson-prereq[open] > summary::before { transform: rotate(45deg); }
+.lesson-page details > summary:hover, .lesson-prereq > summary:hover { text-decoration: underline; }
+.lesson-page .lesson-disclosure > * + * { margin-top: 14px; }
+.manual .lesson .term pre { font-size: 14px; }
+.manual .lesson .term .bar span { font-size: 13px; }
+.manual .lesson figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.lesson-pager {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--lesson-edge); gap: 5px 12px;
+}
+.lesson-page .lesson-external, .lesson-next, .lesson-prev {
+  display: inline-flex; min-height: 44px; align-items: center; gap: 8px;
+  border-radius: 7px; font: 600 14px/1.35 var(--sans); text-decoration: none;
+}
+.lesson-next, .lesson-page .lesson-external {
+  padding: 10px 16px; color: white; background: var(--accent); transition: background .15s;
+}
+.lesson-page .lesson-external { margin: 7px 0 4px; }
+.lesson-next { margin-left: auto; }
+.lesson-next:hover, .lesson-page .lesson-external:hover { background: var(--accent-ink); }
+.lesson-prev { color: var(--muted); }
+.lesson-prev:hover { text-decoration: underline; }
+.lesson-prereq { max-width: 850px; margin: 17px 0 0 min(24%, 273px); }
+.manual .lesson .ready {
+  position: static; background: var(--panel); color: var(--lesson-ink);
+  padding: 13px 18px; margin: 0; border: 1px solid var(--lesson-edge); border-radius: 9px;
+}
+.manual .lesson .ready label { color: var(--ink); min-height: 42px; border-color: var(--line); }
+.manual .lesson .ready :is(.count,label small,.note) { color: var(--muted); }
+.manual .lesson .ready a { color: var(--accent-ink); }
+.manual .lesson .ready input { accent-color: var(--accent); }
+.manual .lesson .ready .meter { background: var(--code); }
+.manual .lesson .ready .meter i { background: var(--accent); }
+.manual .lesson .ready .cmd { margin-top: 6px; }
+@media (max-width: 740px) {
+  .lesson-shell { display: block; }
+  .lesson-outline { margin-bottom: 12px; }
+  .lesson-outline ol { display: grid; gap: 3px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .lesson-outline.has-chooser ol { display: none; }
+  .lesson-step-choice { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 600 14px/1.3 var(--sans); }
+  .lesson-step-choice select {
+    min-height: 44px; width: auto; max-width: 70%; padding: 5px 11px;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--lesson-edge); border-radius: 6px; font: inherit;
+  }
+  .lesson-outline a { padding: 5px 8px; min-height: 42px; gap: 5px; font-size: 13px; }
+  .lesson-outline .lesson-number { width: 20px; height: 20px; }
+  .manual .lesson-page { padding: clamp(13px, 4vw, 22px); border-radius: 10px; }
+  .manual .lesson .lesson-page[id] { scroll-margin-top: 68px; }
+  .manual #steps.lesson .lesson-page[id] { scroll-margin-top: 122px; }
+  .manual .lesson .lesson-heading { margin-bottom: 13px; }
+  .manual .lesson .lesson-progress { margin-bottom: 5px; }
+  .manual .lesson .lesson-action { margin-top: 11px; }
+  .manual .lesson .term pre { font-size: 13px; }
+  .lesson-prereq { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .manual .lesson * { transition: none; } }
+@media print {
+  .manual .lesson .lesson-page[hidden] { display: block !important; }
+  .manual .lesson :is(.lesson-outline,.lesson-pager) { display: none; }
+  .lesson-shell { display: block; }
+}
+
+/* The registration and Duo screens each have one three-stop path. */
+#setup .access-path {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none; margin: 18px 0 12px; padding: 0; max-width: 540px;
+}
+.access-path li {
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 9px; padding-right: 10px;
+  color: #233b58; font: 550 clamp(13px, 1.25vw, 16px)/1.3 var(--sans);
+}
+.access-path li:not(:last-child)::before {
+  position: absolute; content: ""; z-index: -1; height: 1px; inset: 17px 7px auto 40px;
+  background: #b4c4da;
+}
+.access-path li:not(:last-child)::after {
+  content: ""; position: absolute; right: 8px; top: 15px; width: 4px; height: 4px;
+  border: solid #718bad; border-width: 1px 1px 0 0; transform: rotate(45deg);
+}
+.access-icon {
+  position: relative; display: block; width: 34px; height: 34px;
+  background: #e7eff9; border: 1px solid #abbfd9; border-radius: 7px; color: #234c85;
+}
+.access-path li:last-child .access-icon { background: #244b96; border-color: #244b96; color: white; }
+.access-icon::before, .access-icon::after { content: ""; position: absolute; }
+.access-person::before { width: 7px; height: 7px; border: 1.5px solid; border-radius: 50%; left: 11px; top: 6px; }
+.access-person::after { width: 16px; height: 8px; border: 1.5px solid; border-radius: 9px 9px 3px 3px; left: 7px; bottom: 6px; }
+.access-form::before { inset: 5px 8px; border: 1.5px solid; border-radius: 2px; }
+.access-form::after { left: 12px; right: 12px; top: 12px; height: 1px; background: currentColor; box-shadow: 0 4px currentColor, 0 8px currentColor; }
+.access-check::after { width: 14px; height: 8px; left: 8px; top: 8px; border: solid; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.access-lock::before { inset: 7px 10px 14px; border: 1.5px solid; border-radius: 7px 7px 0 0; }
+.access-lock::after { inset: 14px 7px 6px; border: 1.5px solid; border-radius: 3px; background: #e7eff9; }
+.access-phone::before { inset: 4px 9px; border: 1.5px solid; border-radius: 3px; }
+.access-phone::after { left: 14px; bottom: 8px; width: 4px; height: 1.5px; background: currentColor; }
+@media (max-width: 380px) {
+  #setup .access-path { grid-template-columns: minmax(0,1fr); gap: 5px; }
+  .access-path li { flex-direction: row; align-items: center; }
+  .access-path li:not(:last-child)::before, .access-path li:not(:last-child)::after { display: none; }
+}

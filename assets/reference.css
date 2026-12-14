@@ -1,0 +1,221 @@
+/* Reference chapters use readable rows for decisions and native disclosures for
+   longer procedures, dated measurements, terminal captures and account records. */
+.manual :is(.ref-task, .ref-rule, .ref-request) h3 {
+  margin: 0 0 .45em;
+  color: var(--ink);
+  font: 600 clamp(21px, 2.15vw, 30px)/1.15 var(--display);
+  letter-spacing: -.035em;
+}
+.manual :is(.ref-task, .ref-rule, .ref-request) p,
+.ref-disclosure-body > p { margin: 0 0 .8em; line-height: 1.54; max-width: 68ch; }
+.ref-task, .ref-rule { padding: clamp(22px, 3vw, 36px) 0; border-top: 1px solid var(--line); }
+.ref-task > :last-child, .ref-rule > :last-child { margin-bottom: 0; }
+.manual .ref-task .cmd { max-width: 810px; }
+.manual .ref-task .cmd + p { margin-top: 14px; }
+.ref-next { margin-block: 26px 0; }
+
+.ref-disclosure, .ref-fix { border-block-start: 1px solid var(--line); }
+.ref-disclosure:last-child, .ref-fix:last-child { border-block-end: 1px solid var(--line); }
+.ref-disclosure > summary, .ref-fix > summary {
+  min-height: 54px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 3px; cursor: pointer; list-style: none;
+  color: var(--accent-ink); font: 600 16px/1.35 var(--sans);
+}
+.ref-disclosure > summary::-webkit-details-marker,
+.ref-fix > summary::-webkit-details-marker { display: none; }
+.ref-disclosure > summary::after, .ref-fix > summary::after {
+  content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin-right: 5px;
+  border: solid currentColor; border-width: 0 1.75px 1.75px 0; transform: rotate(45deg);
+}
+.ref-disclosure[open] > summary::after, .ref-fix[open] > summary::after { transform: rotate(225deg); }
+.ref-disclosure > summary:hover, .ref-fix > summary:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+.ref-disclosure-body { min-width: 0; padding: 2px 3px 24px; }
+.manual .ref-disclosure-body > h4 { margin: 1.5em 0 .45em; color: var(--ink); font: 600 clamp(17px, 1.5vw, 20px)/1.25 var(--sans); }
+.manual .ref-disclosure-body > .cmd { max-width: 810px; margin-block: 12px; }
+.ref-disclosure-body > :first-child { margin-top: 0; }
+.ref-disclosure-body > :last-child { margin-bottom: 0; }
+.ref-disclosure-body .term { min-width: 0; }
+.manual .ref-disclosure-body :is(.real-out, .accts) {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin: 0; max-width: 850px;
+}
+.manual .ref-disclosure-body .accts .shot { max-width: 560px; }
+.manual .ref-disclosure-body .play { margin-top: 0; }
+.manual .ref-rule .ref-disclosure { margin-top: 14px; border-bottom: 0; }
+.manual .ref-rule .ref-disclosure-body { padding-bottom: 0; }
+.ref-rule .prio { display: block; width: min(100%, 440px); height: auto; }
+.ref-rule .prio text { font-size: 15px; }
+.ref-rule .wall, .ref-rule .wall-x { max-width: 620px; }
+.ref-rule .wall { box-sizing: content-box; padding-top: 18px; }
+.ref-rule .wall i { flex: none; }
+.manual .ref-rule .capnote { margin-top: 9px; font-size: 13px; color: var(--muted); }
+.guide-section > .ref-disclosure:first-of-type { margin-top: 25px; }
+
+.ref-lookup { margin: 0 0 27px; }
+.ref-lookup > div {
+  display: grid; grid-template-columns: minmax(150px, .55fr) minmax(0, 1.45fr); gap: 18px 32px;
+  align-items: baseline; padding: 17px 0; border-top: 1px solid var(--line);
+}
+.ref-lookup > div:last-child { border-bottom: 1px solid var(--line); }
+.ref-lookup dt { font-size: 17px; font-weight: 650; color: var(--ink); }
+.ref-lookup dd { margin: 0; max-width: 65ch; line-height: 1.48; }
+.ref-lookup p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.ref-storage dt code { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; color: var(--accent-ink); }
+.ref-states dt { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.ref-state { min-width: 4ch; padding: 4px 6px; text-align: center; color: var(--accent-ink); background: var(--accent-2); font-size: 13px; }
+.ref-states > div:nth-child(3) .ref-state { background: #dee7e2; color: var(--ok); }
+.ref-states > div:nth-child(n+4) .ref-state { background: var(--bad-2); color: var(--bad); }
+.ref-lookup + .ref-task { border-top: 0; padding-top: 0; }
+
+.ref-request {
+  display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: start; gap: 18px 35px;
+  padding: clamp(19px, 2.8vw, 34px); border-radius: 18px 18px 5px 5px; background: var(--shell);
+}
+.ref-request > div { min-width: 0; }
+.ref-request .gpu-picker { margin: 0; }
+.manual .ref-request .cmd { background: var(--panel); }
+.ref-request > div:first-child p { margin-bottom: 0; font-size: 15px; }
+.ref-note { margin: 13px 0 27px; max-width: 77ch; font-size: 14px; color: var(--muted); }
+.manual #sizing .ref-disclosure-body .bars { max-width: 690px; }
+.manual .ref-disclosure-body .profile { margin: 18px 0 0; }
+.manual .ref-disclosure-body .profile li { gap: 6px 12px; grid-template-columns: auto minmax(0,.85fr) minmax(0,1.15fr); }
+.manual .ref-disclosure-body .profile li:last-child { padding-bottom: 0; }
+.manual .profile .cmd { line-height: 1.52; }
+
+.manual .ref-variants { display: block; margin: 0 0 25px; }
+.manual .ref-variants li {
+  display: grid; grid-template-columns: minmax(65px,.32fr) minmax(0,.9fr) minmax(0,1fr); gap: 12px;
+  align-items: baseline; padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+}
+.manual .ref-variants li:last-child { border-bottom: 1px solid var(--line); }
+.manual .ref-variants code { font-size: 13px; }
+.manual #parallel .ref-task:first-child { padding-top: 0; border-top: 0; }
+
+.manual #skill-grid { display: block; margin: 0 0 25px; }
+.manual #skill-grid .col {
+  display: grid; grid-template-columns: minmax(100px, .42fr) minmax(0, 1.58fr); align-items: start;
+  gap: 0 20px; padding: 14px 0; border-top: 1px solid var(--line);
+}
+.manual #skill-grid .col:last-child { border-bottom: 1px solid var(--line); }
+.manual #skill-grid h3 { grid-column: 1; grid-row: 1; margin: 12px 0 0; font-size: clamp(21px, 2vw, 26px); }
+.manual #skill-grid .sk {
+  grid-column: 2; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline;
+  gap: 4px 15px; padding: 12px 10px; border: 0; border-radius: 5px; min-height: 48px;
+}
+.manual #skill-grid .sk .q { grid-area: 1/1; margin: 0; font: 550 16px/1.42 var(--sans); }
+.manual #skill-grid .sk-meta { grid-area: 2/1; font: 400 13px/1.45 var(--sans); color: var(--muted); }
+.manual #skill-grid .sk-meta code { line-height: 1.4; font-size: 12px; }
+.manual #skill-grid .sk-copy, .manual #skill-grid .cp { grid-area: 1/2; margin: 0; font: 550 13px/1.5 var(--sans); color: var(--accent-ink); }
+.manual #skill-grid .done .sk-copy { display: none; }
+.manual #skill-grid .done .cp { color: var(--ok); }
+html:not(.js) .manual #skill-grid .sk-copy { display: none; }
+.manual #skills .viewer { max-width: 980px; }
+.manual #rorqual > .dtable { width: 100%; }
+
+.manual .ref-fix > summary code { font-size: 14px; line-height: 1.4; color: var(--ink); }
+.manual .ref-fix[open] > summary code { color: var(--accent-ink); }
+.manual .ref-fix .cmd { max-width: 760px; }
+.manual .ref-fix .ref-platform { margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.manual #use .ref-task ol { margin: 0; padding-left: 1.25em; max-width: 65ch; }
+.manual #use .ref-task ol li + li { margin-top: 5px; }
+.manual #use .ref-disclosure-body .rules { display: block; margin-top: 0; }
+.manual #use .ref-disclosure-body .rule { border: 0; padding: 9px 0; }
+
+.lab-targets {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--shell); border-block: 1px solid var(--line);
+}
+.manual .lab-targets a {
+  display: flex; flex-direction: column; gap: 8px; padding: clamp(12px, 2vw, 27px);
+  color: var(--ink); text-decoration: none; font: 550 clamp(13px, 1.35vw, 17px)/1.35 var(--sans);
+}
+.lab-targets a + a { border-left: 1px solid var(--line); }
+.lab-targets strong {
+  color: var(--accent-ink); font: 500 clamp(27px, 4.1vw, 58px)/1 var(--display);
+  letter-spacing: -.06em; font-variant-numeric: lining-nums tabular-nums;
+}
+.lab-targets strong span { font-size: .5em; margin-left: .08em; }
+.lab-targets a:hover > span, .lab-targets a:focus-visible > span { text-decoration: underline; text-underline-offset: .2em; }
+.manual .lab-target-note { margin: 12px 0 clamp(28px, 3.4vw, 48px); max-width: 80ch; font-size: 14px; color: var(--muted); }
+.lab-rule-group { border-top: 1px solid var(--line); }
+.lab-rule-group:last-of-type { border-bottom: 1px solid var(--line); }
+.lab-rule-group > summary {
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr) auto;
+  gap: 12px 22px; align-items: center; padding: clamp(20px, 2.3vw, 34px) 3px;
+  cursor: pointer; list-style: none;
+}
+.lab-rule-group > summary::-webkit-details-marker { display: none; }
+.lab-rule-group > summary strong { color: var(--ink); font: 600 clamp(20px, 2vw, 29px)/1.15 var(--display); letter-spacing: -.035em; }
+.lab-rule-group > summary span { color: var(--muted); font-size: 16px; line-height: 1.45; }
+.lab-rule-group > summary::after {
+  content: ""; width: 9px; height: 9px; margin: 0 6px;
+  border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg);
+}
+.lab-rule-group[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.lab-rule-group[open] > summary strong, .lab-rule-group > summary:hover strong { color: var(--accent-ink); }
+.manual .lab-rule-content {
+  border: 0; padding: 0 3px clamp(24px, 3.2vw, 40px); max-width: 77ch;
+  display: grid; gap: 16px;
+}
+.manual .lab-rule-content > * { min-width: 0; margin: 0; }
+.manual .lab-rule-content p { line-height: 1.55; }
+.lab-observation { border-inline-start: 3px solid var(--accent); background: var(--shell); padding: 15px 20px; }
+.lab-observation p { margin: 5px 0 0; }
+@media (max-width: 650px) {
+  .manual .lab-targets a { padding: 14px 8px; }
+  .lab-rule-group > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .lab-rule-group > summary span { grid-area: 2 / 1; font-size: 15px; }
+  .lab-rule-group > summary::after { grid-area: 1 / 2; }
+}
+
+@media (max-width: 850px) {
+  .ref-request { grid-template-columns: minmax(0,1fr); }
+  .manual .ref-disclosure-body .profile li { grid-template-columns: auto minmax(0,1fr); }
+  .manual .ref-disclosure-body .profile .cmd { grid-column: 1/-1; grid-row: auto; }
+}
+@media (max-width: 620px) {
+  .ref-lookup > div { grid-template-columns: minmax(0,1fr); gap: 7px; padding: 14px 0; }
+  .ref-states > div { gap: 8px; }
+  .ref-lookup dt { font-size: 16px; }
+  .ref-storage dt { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .ref-storage dt code { margin: 0; }
+  .manual #skill-grid .col { grid-template-columns: minmax(0,1fr); padding: 13px 0; }
+  .manual #skill-grid h3 { margin: 3px 0 6px; }
+  .manual #skill-grid .sk { grid-column: 1; padding-inline: 3px; }
+  .manual .ref-variants li { grid-template-columns: auto minmax(0,1fr); gap: 2px 12px; }
+  .manual .ref-variants li span { grid-column: 2; }
+  .ref-task, .ref-rule { padding-block: 21px; }
+  .ref-disclosure > summary, .ref-fix > summary { min-height: 52px; }
+  .ref-disclosure-body { padding-inline: 0; }
+  .manual #rorqual .dtable { table-layout: fixed; }
+}
+/* The hardware reference and interactive procedure share the guide's reader styles. */
+.resource-table-title { margin: 0 0 12px; font: 550 clamp(21px,2.4vw,31px)/1.15 var(--display); letter-spacing: -.035em; }
+.manual .resource-bundles { width: 100%; max-width: 850px; table-layout: fixed; }
+.resource-bundles caption { padding-bottom: 9px; text-align: left; color: var(--muted); font: 500 14px/1.4 var(--sans); }
+.resource-bundles small { display: block; margin-top: 2px; color: var(--muted); font-size: .87em; }
+.resource-table-note { max-width: 78ch; margin: 13px 0 26px; color: var(--muted); font-size: 15px; }
+.resource-steps .profile-code-pair { grid-column: 3; grid-row: 1 / 4; min-width: 0; }
+.resource-steps .profile-code-pair p { margin: 0 0 5px; font-weight: 600; }
+.resource-steps .profile-code-pair .cmd + p { margin-top: 13px; }
+@media (max-width: 720px) {
+  .resource-steps .profile-code-pair { grid-column: 1 / -1; grid-row: auto; }
+  .manual .resource-bundles :is(th,td) { padding-inline: 5px; }
+}
+
+.manual ol.ref-sequence { padding: 0; list-style: none; counter-reset: experiment; }
+.manual ol.ref-sequence > li { position: relative; counter-increment: experiment; padding-inline-start: clamp(42px, 5vw, 72px); }
+.manual ol.ref-sequence > li::before {
+  position: absolute; left: 0; top: clamp(22px, 3vw, 36px);
+  content: counter(experiment, decimal-leading-zero); color: var(--accent-ink);
+  font: 550 clamp(15px, 1.65vw, 21px)/1.4 var(--mono);
+}
+.manual #skill-grid .col > a { grid-column: 2; padding: 8px 10px; }
+@media (max-width: 620px) {
+  .manual #skill-grid .col > a { grid-column: 1; }
+}
+.resource-steps .interactive-test { grid-column: 2 / -1; margin-block: 12px 0; }
+.resource-steps .interactive-test .cmd { margin-block: 12px; }
+@media (max-width: 720px) {
+  .resource-steps .interactive-test { grid-column: 1 / -1; }
+}
